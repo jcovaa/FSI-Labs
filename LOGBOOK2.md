@@ -8,7 +8,7 @@ CUPS is a modular printing system for Unix-like computer operating systems which
 - **foomatic‑rip** — a print filter/driver helper that processes print jobs according to the PPD; historically can invoke shell/filters and thus is dangerous if fed unsanitized input.
 
 
-# Identification (Identificação)
+# Identification
 CUPS is a modular printing system for Unix-like computer operating systems which allows a computer to act as a print server.
 
 Improper input validation vulnerability in CUPS, specific to cups-browsed, on the port 631, accepting unauthorized packets.
@@ -17,7 +17,7 @@ Impacts CUPS print servers in Linux distributions, ChromeOS, Solaris - all with 
 
 Affects cups-browsed versions up to 2.0.1, which listens on UDP port 631 for network printer discovery.
 
-# Cataloging (Catalogação)
+# Cataloging
 Discovered by evilsocket (Simone Margaritelli) and publicized on 26 September 2024 [1].
 
  It was discovered while checking which services were listening on UDP ports and was found that cups-browsed was listening on UDP port 631 for all interfaces.
