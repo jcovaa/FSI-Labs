@@ -13,7 +13,7 @@ CUPS is a modular printing system for Unix-like computer operating systems which
 
 Improper input validation vulnerability in CUPS, specific to cups-browsed, on the port 631, accepting unauthorized packets.
 
-Impacts CUPS print servers in Linux distributions, ChromeOS, Solaris - all with crups-browsed enabled.
+Impacts CUPS print servers in Linux distributions, ChromeOS, Solaris - all with cups-browsed enabled.
 
 Affects cups-browsed versions up to 2.0.1, which listens on UDP port 631 for network printer discovery.
 
