@@ -21,7 +21,7 @@ seed:x:1000:1000:SEED,,,:/home/seed:/bin/bash
 
 2. Run the following command in the terminal to view the current environment variables:
 
-```
+```sh
 env
 ```
 
@@ -35,13 +35,13 @@ env | grep HOME   # Shows the user’s home directory
 
 4. Used Bash’s built-in unset command to remove the `SHLVL` variable.
 
-```
+```sh
 unset SHLVL
 ```
 
 5. Used export to create an environment variable.
 
-```
+```sh
 export MY_VAR=”test_var”
 ```
 
@@ -54,7 +54,7 @@ export MY_VAR=”test_var”
 1. First compile the file provided `myprintenv.c`
 2. Run and save child output
 
-```
+```sh
 ./myprintenv > file1
 ```
 
@@ -62,13 +62,13 @@ export MY_VAR=”test_var”
 
 4. Compile, run and save parent output
 
-```
+```sh
 ./myprintenv > file2
 ```
 
 5. Compare the two outputs
 
-```
+```sh
 diff file1 file2
 ```
 
@@ -104,7 +104,7 @@ execve signature: `execve(const char *path, char *const _Nullable argv[], char *
 
 1. Create a file, for example, `mysystem.c` with the code below:
 
-```
+```c
 #include <stdio.h>
 #include <stdlib.h>
 int main() {
@@ -445,7 +445,7 @@ Second, files should be only opened after privileges have been dropped, in other
 
 Use of libcap library, a standard userspace interface to linux capabilities, to clearly manage and restrict a process’s capability set. When a Set-UID root program executes, it initially inherits all capabilities associated with root, even after the program calls `setuid()` to drop its elevated user ID and run as a normal user, some capabilities may persist. Libcap helps prevent kernel capability leaking in Set-UID programs by creating an empty capability set using `cap_init()` and then applying it via `cap_set_proc()`, which installs a specified capability state onto the calling process (see code below), therefore a program can completely lose all capabilities, ensuring that no residual privileges remain after privilege dropping via `setuid()`.
 
-```
+```c
 #include <sys/capability.h>
 cap_t caps = cap_init();        // Create empty capability set
 cap_set_proc(caps);             // Apply it to current process
@@ -454,7 +454,64 @@ cap_free(caps);                 // Free allocated memory
 
 The use of the system call `prctl(PR_SET_KEEPCAPS, 0)` addresses this problem too. This mechanism is used to control whether a process retains its capabilities after changing its user ID (via `setuid()`). When the second argument is 0 the process does not keep capabilities, if it is 1, the process loses root UID when becoming a normal user, but retains capabilities. By default, Linux drops all capabilities when a process with UID 0 calls `setuid()` to switch to a non-zero UID. That said, if a program has previously called `prctl(PR_SET_KEEPCAPS, 1)`, this default behavior is overridden, and the process keeps its full capability set despite no longer being root.
 
-These mitigation measures are specifically designed to prevent kernel-level capability leaking, in other words unintended retention of Linux capabilities after dropping root UID using setuid. However the vulnerability described in this task arises from a file descriptor leak. As presented before the kernel only does access control at the time of `open()`, subsequent writes or reads through the inherited file descriptor do not require any Linux capabilities or elevated privileges. Therefore, even if all kernel capabilities are explicitly cleared using libcap or prctl, the exploit still succeeds, since the damage is done at the moment the file is opened.
+These mitigation measures are specifically designed to prevent kernel-level capability leaking, in other words unintended retention of Linux capabilities after dropping root UID using setuid. However the vulnerability described in this task arises from a file descriptor leak. As presented before the kernel only does access control at the time of `open()`, subsequent writes or reads through the inherited file descriptor do not require any Linux capabilities or elevated privileges. Therefore, even if all kernel capabilities are explicitly cleared using libcap or prctl, the exploit still succeeds, since the damage is done at the moment the file is opened:
+
+```sh
+sudo apt install libcap-dev
+gcc cap_leak_modified.c -o cap_leak_modified -lcap
+sudo chown root cap_leak_modified
+sudo chmod 4755 cap_leak_modified
+./cap_leak_modified
+fd is 3
+$ whoami
+seed
+$ echo "PWNED BY SEED" >&3
+$ exit
+cat /etc/zzz
+original content
+PWNED BY SEED
+PWNED BY SEED
+
+```
+> cap_leak_modified.c
+
+```c
+#include <stdio.h>
+#include <stdlib.h>
+#include <fcntl.h>
+#include <unistd.h>
+#include <sys/capability.h>
+#include <sys/prctl.h>
+
+void main() {
+    int fd;
+    char *v[2];
+
+    // Open the protected file while still root
+    fd = open("/etc/zzz", O_RDWR | O_APPEND);
+    if (fd == -1) {
+        printf("Cannot open /etc/zzz\n");
+        exit(0);
+    }
+    printf("fd is %d\n", fd);
+
+    // Apply mitigations for KERNEL capability leaking
+    prctl(PR_SET_KEEPCAPS, 0);        // Ensure capabilities are dropped on setuid()
+    cap_t caps = cap_init();          // Create empty capability set
+    cap_set_proc(caps);               // Drop all kernel capabilities NOW
+    cap_free(caps);
+
+    // Drop UID privileges
+    setuid(getuid());
+
+    // Spawn shell (inherits fd)
+    v[0] = "/bin/sh";
+    v[1] = NULL;
+    execve(v[0], v, NULL);
+}
+```
+
+
 
 ### Practical recommendations for safely develop Set-UID programs
 
