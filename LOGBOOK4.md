@@ -219,7 +219,7 @@ env | grep PATH
 
 6. Run the Set-UID program again
 
-Output: Malicious code from `/home/seed/Desktop/test` executed by seed
+Output: Malicious code from `/home/seed/Desktop/test` executed by seed.
 The “fake” ls script is executed instead of the real `/bin/ls`, proving the effect of PATH manipulation.
 
 ![Lab Report — Environment variables output](./docs/images/logbook4/fakebin.png)
