@@ -182,7 +182,10 @@ Demonstrate that using relative paths in `system()` makes a Set-UID program vuln
 1. Create a file, for example, mycode.c, with the code below:
 
 ```sh
-int main() { system("ls"); return 0; }
+int main() { 
+    system("ls"); 
+    return 0; 
+}
 ```
 
 2. Compile the program and make it Set-UID root with:
