@@ -145,7 +145,7 @@ After checking the output, we can see that `MYVAR=this_is_my_custom_var` is pres
 
 **Conclusion:** Set-UID programs inherit environment variables like the custom variable, `MYVAR`, but the dynamic linker removes security-sensitive variables, like the `LD_LIBRARY_PATH`, to prevent library injection.
 
-**Note:** difference between normal and Set-UI executables.
+**Note:** difference between normal and Set-UID executables.
 Created two executables: foo → normal executable, runs with your user privileges and foo_root → Set-UID root executable, runs with root privileges. After setting two environment variables in the shell before running the programs:
 
 ```sh
