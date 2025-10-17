@@ -217,14 +217,12 @@ export PATH=/home/seed/fakebin:$PATH
 env | grep PATH
 ```
 
-Output: shows `/home/seed/fakebin` at the beginning of PATH (can be seen in the printscreen).
-
-![Lab Report — Environment variables output](./docs/images/logbook4/fakebin.png)
-
 6. Run the Set-UID program again
 
 Output: Malicious code from `/home/seed/Desktop/test` executed by seed
 The “fake” ls script is executed instead of the real `/bin/ls`, proving the effect of PATH manipulation.
+
+![Lab Report — Environment variables output](./docs/images/logbook4/fakebin.png)
 
 7. Use a different shell program, zsh, and verify the results.
    When `/bin/sh` points to dash, the fake ls runs with user privileges (`whoami -> seed`).
