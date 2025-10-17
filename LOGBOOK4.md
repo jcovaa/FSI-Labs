@@ -45,7 +45,7 @@ unset SHLVL
 export MY_VAR="test_var"
 ```
 
-**Conclusion:** The system uses Bash as the default shell for the seed user. `unset` removes a variable from the environment and export sets or updates a variable. Both export and unset are Bash built-ins.
+**Conclusion:** The system uses Bash as the default shell for the seed user. `unset` removes a variable from the environment and `export` sets or updates a variable. Both export and unset are Bash built-ins.
 
 ## Task 2: Passing Environment Variables from Parent Process to Child Process
 
