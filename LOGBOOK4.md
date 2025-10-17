@@ -25,24 +25,24 @@ seed:x:1000:1000:SEED,,,:/home/seed:/bin/bash
 env
 ```
 
-3. `Use printenv()` or `env | grep VAR_NAME` to filter specific variables of interest. For example:
+3. Use the `printenv` command or `env | grep VAR_NAME` to filter specific variables of interest. For example:
 
 ```sh
 env | grep PWD      # Shows the current working directory
 env | grep SHELL   # Shows the current shell
-env | grep HOME   # Shows the user’s home directory
+env | grep HOME   # Shows the user's home directory
 ```
 
-4. Used Bash’s built-in unset command to remove the `SHLVL` variable.
+4. Use Bash's built-in unset command to remove the `SHLVL` variable.
 
 ```sh
 unset SHLVL
 ```
 
-5. Used export to create an environment variable.
+5. Use export to create an environment variable.
 
 ```sh
-export MY_VAR=”test_var”
+export MY_VAR="test_var"
 ```
 
 **Conclusion:** The system uses Bash as the default shell for the seed user. `unset` removes a variable from the environment and export sets or updates a variable. Both export and unset are Bash built-ins.
@@ -196,10 +196,10 @@ sudo chmod 4755 mycode
 3. Create a fake ls executable in a different directory to simulate how a malicious binary might be run when PATH is modified.
 
 ```sh
-mkdir ~/ # Creteate a directory
-cat > ~/fakebin/ls <<’EOF # Write to file called ls in the new directory
-echo “Malicious code from $PWD executed by $(whoami)” # Content of the file ls that will print the current directory and the current user
-EOF # End of file
+mkdir ~/fakebin # Create a directory
+cat > ~/fakebin/ls <<'EOF'
+echo "Malicious code from $PWD executed by $(whoami)" # Content of the file ls that will print the current directory and the current user
+EOF
 chmod +x ~/fakebin/ls # Make it executable
 ```
 
@@ -229,7 +229,7 @@ The “fake” ls script is executed instead of the real `/bin/ls`, proving the 
 
 Why can we attack this type of programs:
 
-- `system()` invokes `/bin/ls` using the caller’s environment.
+- `system()` invokes `ls` (a relative path) using the caller's environment, which then searches PATH to find the executable.
 - In Set-UID programs, this means untrusted environment variables like PATH can influence which executable the shell runs.
 - Dash and bash include security checks: when a process is Set-UID, they ignore environment variables that could affect command resolution.
 - Other shells (e.g., zsh) may lack such safeguards, allowing unintended privilege if relative paths are used.
@@ -253,8 +253,7 @@ The seed user cannot read or modify this file directly:
 
 ```sh
 [10/12/25]seed@VM:~/.../Labsetup$ cat /root/.secret.txt
-[10/12/25]seed@VM:~/.../Labsetup$ cat: /root/.secret.txt: Permission denied
-
+cat: /root/.secret.txt: Permission denied
 ```
 
 2. Compile and Set Up the Vulnerable Program
@@ -473,7 +472,8 @@ PWNED BY SEED
 PWNED BY SEED
 
 ```
-#### cap_leak_modified.c
+
+#### Context: cap_leak_modified.c
 
 ```c
 #include <stdio.h>
