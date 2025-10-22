@@ -8,6 +8,18 @@
 
 The main goal of Task 1 is to verify that the provided shellcode correctly spawns a shell when executed from the stack. This confirms the shellcode works before using it in a buffer overflow exploit.
 
+Before diving into the task, we need to disable certain countermeasures, including address space randomizer via:
+
+```sh
+$ sudo sysctl -w kernel.randomize_va_space=0
+```
+
+and configuring /bin/sh to link to zsh:
+
+```sh
+$ sudo ln -sf /bin/zsh /bin/sh
+```
+
 Procedure:
 
 1. Run make to compile call_shellcode.c into two binaries, a32.out and a64.out, compiled with -m32 -z execstack and -z execstack flags respectively.
@@ -18,7 +30,7 @@ make
 
 2. Execute both binaries with (separately):
 
-```
+```sh
 ./a32.out
 ./a64.out
 ```
@@ -27,8 +39,27 @@ make
 
 COLOCAR IMAGENS
 
+**Conclusion:** The supplied shellcode successfully spawns an interactive shell on both 32-bit and 64-bit builds.
+
 ## Task 2
 
-https://prod.liveshare.vsengsaas.visualstudio.com/join?8D5F1BE268D5B26E811C15AD70E399A54C00
+**Objective:** Understand the buffer-overflow vulnerability in `stack.c` and how input from `badfile` overflows the stack buffer in `bof()`.
 
+1. Go to the code project were the Makefile is located `/.../code`.
 
+2. Edit the Makefile value of L1 to correspond to the 100+8*G (G = 3) as asked on the guide.
+
+```
+FLAGS    = -z execstack -fno-stack-protector
+FLAGS_32 = -m32
+TARGET   = stack-L1 stack-L2 stack-L3 stack-L4 stack-L1-dbg stack-L2-dbg stack-L3-dbg stack-L4-dbg
+
+L1 = 124  # L1 = 100 + 8 * 3
+...
+```
+
+3. Compile the stack.c code using the Makefile configuration.
+
+4. Two binaries were created: stack-L1 and stack-L1-dbg (used for debugging purposes).
+
+COLOCAR IMAGENS
