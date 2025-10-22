@@ -63,3 +63,27 @@ L1 = 124  # L1 = 100 + 8 * 3
 4. Two binaries were created: stack-L1 and stack-L1-dbg (used for debugging purposes).
 
 COLOCAR IMAGENS
+
+
+
+## Task 3
+
+WRITE STUFF HERE
+
+```sh
+[10/22/25]seed@VM:~/.../code$ make stack-L1
+[10/22/25]seed@VM:~/.../code$ python3 -c 'print("A"*517)' > badfile
+[10/22/25]seed@VM:~/.../code$ gdb stack-L1-dbg
+```
+
+```c
+gdb-peda$ break bof
+gdb-peda$ run
+gdb-peda$ next
+gdb-peda$ p $ebp
+$1 = (void *) 0xffffcb68
+gdb-peda$ p &buffer
+$2 = (char (*)[124]) 0xffffcae4
+gdb-peda$
+gdb-peda$ quit
+```
