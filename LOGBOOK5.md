@@ -169,6 +169,22 @@ Knowing that ra is at address `$ebp + 4` which is at `(&buffer[0] + 132) + 4`, r
 Goal:
 Set the return address (ret) to the actual runtime memory address of the shellcode inside the buffer.
 
+Result: It is a very difficult guessing game, one which we didn't happen to win...
+
+New Idea:
+If we set the return address (ret) to the NOP sled adjacent to the shellcode, the shellcode will be executed:
+
+Method:
+
+overwrite ret with ebp address given by `gdb + <some_value>` to compensate for the fact that gdb gives us a lower than the real value of ebp because of variables that it pushes to the stack for its own functionality.
+
+Why:
+
+Because at higher adresses than the true ebp value, there is (in order) ra, nop sled, shellcode.
+
+if the true ebp value is greater than the one given in gdb it remains correct that the nop sled and shellcode must be at `ebp address given by gdb + <some_value>`
+
+Atempt 1:
 
 
 ![Exploit failed](./docs/images/logbook5/exploit_failed.jpg)
