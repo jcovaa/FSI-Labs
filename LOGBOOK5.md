@@ -273,7 +273,7 @@ gdb-peda$ x/wx $ebp+4
 
 To help visualize this:
 
-![layout](./docs/images/logbook5/layout.png)
+<img src="./docs/images/logbook5/layout.png" alt="layout" width="300"/>
 
 ### Memory Layout Verification
 
