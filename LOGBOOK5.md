@@ -85,7 +85,7 @@ First, we need to determine the exact number of bytes between the start of our b
     $ gdb stack-L1-dbg
     ```
 
-2.  Set a breakpoint at the beginning of the vulnerable function `bof` and run the program.
+2.  Set a breakpoint at the beginning of the vulnerable function `bof`, run the program and jump to the buffer declaration.
 
     ```c
     gdb-peda$ break bof
