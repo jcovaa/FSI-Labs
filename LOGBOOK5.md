@@ -90,6 +90,7 @@ First, we need to determine the exact number of bytes between the start of our b
     ```c
     gdb-peda$ break bof
     gdb-peda$ run
+    gdb-peda$ next
     ```
 
 3.  Once the breakpoint is hit, we find the memory addresses of the frame pointer (`%ebp`) and the start of `buffer`.
