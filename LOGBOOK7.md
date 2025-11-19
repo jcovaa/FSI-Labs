@@ -210,7 +210,7 @@ When entering Samy's profile it appears that nothing has changed, but when reloa
 ![Following Samy](/docs/images/logbook7/following_samy.png)
 _Figure 11: Samy's profile with "remove friend" button (after reloading page)_
 
-Question 1: Explain the purpose of Lines (1) and (2), why are they needed?
+**Question 1: Explain the purpose of Lines (1) and (2), why are they needed?**
 
 Line (1) reads the Elgg timestamp token and puts it in `ts` variable.
 Line (2) reads the Elgg security token and puts it in `token` variable.
@@ -218,7 +218,7 @@ Line (2) reads the Elgg security token and puts it in `token` variable.
 These tokens are needed on action URLs to protect agains CSRF. The website needs them to check if the requests are from the user and not from a malicious website.
 The XSS payload can read these tokens from the page and append them to the attack URL so the server accepts the add friend action.
 
-Question 2: If the Elgg application only provide the Editor mode for the "About Me" field, i.e., you cannot switch to the Text mode, can you still launch a successful attack?
+**Question 2: If the Elgg application only provide the Editor mode for the "About Me" field, i.e., you cannot switch to the Text mode, can you still launch a successful attack?**
 
 To answer this question we inserted the JavaScript code in the Samy profile, but using the `Editor mode`. The image below represents the Samy's about me after inserting the JavaScript code.
 
@@ -226,7 +226,7 @@ To answer this question we inserted the JavaScript code in the Samy profile, but
 _Figure 12: Samy's profile About Me using Editor mode_
 
 As we can see, the editor mode sanitizes the user input. So the JavaScript code gets displayed as plain text (not executed).
-The Editor mode encodes the HTML by using the `&lt` and `&gt` tags to show the `<` and `>` as plain text, removing the actual meaning of the `script` tag. So the scrpit is never executed and the request is never sent.
+The Editor mode encodes the HTML by using the `&lt` and `&gt` tags to show the `<` and `>` as plain text, removing the actual meaning of the `script` tag. So the script is never executed and the request is never sent.
 That would make impossible to launch an attack because it prevents XSS attacks by treating all user input as plain text, making it impossible to inject and execute JavaScript code.
 
 ## Question 2: What is the type of the XSS attack
