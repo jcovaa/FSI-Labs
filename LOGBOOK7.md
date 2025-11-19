@@ -44,8 +44,6 @@ _Figure 2: Browser alert displaying the injected message_
 
 **Conclusion:** As we can see, the alert is shown on the user screen with the provided message `XSS`. We can manipulate the alert to show any message or even use different scripts causing more damage.
 
-## TODO: PUT HERE THE JAVASCRIPT FILE METHOD
-
 ### Task 2: Posting a Malicious Message to Display Cookies
 
 **Objective:** embed a JavaScript program in our Elgg profile, such that when another user views our profile, the user's cookies will be displayed in the alert window.
