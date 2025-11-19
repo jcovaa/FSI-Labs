@@ -232,3 +232,5 @@ The Editor mode encodes the HTML by using the `&lt` and `&gt` tags to show the `
 That would make impossible to launch an attack because it prevents XSS attacks by treating all user input as plain text, making it impossible to inject and execute JavaScript code.
 
 ## Question 2: What is the type of the XSS attack
+
+All XSS attacks in these tasks are Stored XSS, because the malicious script is saved on the server, in this case, inside the user profile, and is automatically executed whenever another user views the infected page.
