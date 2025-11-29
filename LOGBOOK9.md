@@ -12,85 +12,294 @@ The main goal of task 1 is to decrypt a given ciphertext encrypted using a monoa
 
 Frequency analysis involves counting the occurrences of each letter in the ciphertext and comparing them to the known frequency distribution of letters in the English language. By mapping the most frequent letters in the ciphertext to the most frequent letters in English, we can make educated guesses about the substitutions used in the cipher.
 
-Procedure:
+**Procedure:**
 
-1. Identify the most common letters in a common English text:
+1. **Establish a reference for English letter frequencies:**
 
-Our reference for the most common letters in English is as follows:
+   To perform frequency analysis, we first need a baseline of how often letters appear in typical English text. Based on linguistic studies, the most frequent single letters (1-grams) are E, T, A, O, I, N. Common bigrams (2-grams) include TH, HE, IN, ER, AN, RE. Trigrams (3-grams) often seen are THE, AND, ING, HER, ERE, ENT. These serve as our reference for mapping ciphertext frequencies.
 
-The most common 1-gram letters in English are: `E`, `T`, `A`, `O`, `I`, `N`
+2. **Analyze the ciphertext's frequency distribution:**
 
-The most common 2-gram letters in English are: `TH`, `HE`, `IN`, `ER`, `AN`, `RE`
+   We use a script (`freq.py`) to compute the frequency of 1-grams, 2-grams, and 3-grams in the ciphertext. This provides a ranked list of the most common elements, which we compare against the English reference.
 
-The most common 3-gram letters in English are: `THE`, `AND`, `ING`, `HER`, `ERE`, `ENT`
+   Running `./freq.py` yields:
 
-2. Analyze the frequency of letters in the given ciphertext.
+   ```
+   -------------------------------------
+   1-gram (top 20):
+   n: 488
+   y: 373
+   v: 348
+   x: 291
+   u: 280
+   q: 276
+   m: 264
+   h: 235
+   t: 183
+   i: 166
+   p: 156
+   a: 116
+   c: 104
+   z: 95
+   l: 90
+   g: 83
+   b: 83
+   r: 82
+   e: 76
+   d: 59
+   -------------------------------------
+   2-gram (top 20):
+   yt: 115
+   tn: 89
+   mu: 74
+   nh: 58
+   vh: 57
+   hn: 57
+   vu: 56
+   nq: 53
+   xu: 52
+   up: 46
+   xh: 45
+   yn: 44
+   np: 44
+   vy: 44
+   nu: 42
+   qy: 39
+   vq: 33
+   vi: 32
+   gn: 32
+   av: 31
+   -------------------------------------
+   3-gram (top 20):
+   ytn: 78
+   vup: 30
+   mur: 20
+   ynh: 18
+   xzy: 16
+   mxu: 14
+   gnq: 14
+   ytv: 13
+   nqy: 13
+   vii: 13
+   bxh: 13
+   lvq: 12
+   nuy: 12
+   vyn: 12
+   uvy: 11
+   lmu: 11
+   nvh: 11
+   cmu: 11
+   tmq: 10
+   vhp: 10
+   ```
 
-2.1 First run `freq.py` to get the frequency of 1-grams, 2-grams, and 3-grams in the ciphertext.
+3. **Iterative mapping and refinement:**
 
-```
-./freq.py
-```
+   The decryption process is iterative: we propose mappings based on frequency matches, apply them to the ciphertext, inspect the resulting text for recognizable English patterns, and adjust mappings accordingly. This trial-and-error approach leverages context clues like common words, prefixes, and suffixes to validate or refute hypotheses.
 
-The output is given is the following:
+   **First Iteration:**
 
-```
-1-gram (top 20):
-n: 488
-y: 373
-v: 348
-x: 291
-u: 280
-[...]
--------------------------------------
-2-gram (top 20):
-yt: 115
-tn: 89
-mu: 74
-nh: 58
-vh: 57
-[...]
--------------------------------------
-3-gram (top 20):
-ytn: 78
-vup: 30
-mur: 20
-ynh: 18
-xzy: 16
-```
+   Observing the top 1-grams (n, y, v) and the top 3-gram (ytn), we hypothesize that these correspond to the most frequent English letters and trigram. Specifically, since E, T, H are the top 1-grams and THE is the top trigram, we map y → t, t → h, n → e. This is a logical starting point because ytn's frequency suggests it might represent THE.
 
-The method we used is by testing different mappings of the most frequent letters in the ciphertext to the most frequent letters in English. By iteratively refining our guesses based on the context of the decrypted text, we can eventually arrive at a coherent plaintext.
+   To test this, we apply the substitution using the `tr` command:
 
-3. Iterations:
+   ```sh
+   $ tr 'ytn' 'THE' < ciphertext.txt > out.txt
+   ```
 
-3.1 First Iteration:
+   Examining the output:
 
-In the first analysis, we can see that the most common 1-gram letters are `n`, `y`, `v`, and the most common 3-grams are `ytn`, so we can test, by the reference, that y->t, t->h, n->e.
+   ```
+   THE xqavhq Tzhu  xu qzupvd lHmaH qEEcq vgxzT hmrHT vbTEh THmq ixur qThvurE
+   vlvhpq Thme THE gvrrEh bEEiq imsE v uxuvrEuvhmvu Txx
 
-Then replaced these letters in the ciphertext using:
+   THE vlvhpq hvaE lvq gxxsEupEp gd THE pEcmqE xb HvhfEd lEmuqTEmu vT mTq xzTqET
+   vup THE veevhEuT mceixqmxu xb Hmq bmic axcevud vT THE Eup vup mT lvq qHveEp gd
+   THE EcEhrEuaE xb cETxx TmcEq ze givasrxlu eximTmaq vhcavupd vaTmfmqc vup
+   [...]
+   ```
 
-```
-tr 'ytn' 'THE' < ciphertext.txt > out.txt
-```
+   The output shows promising patterns: words like "THE" appear correctly, and sequences resemble English structure. This confirms our initial mappings are likely correct, so we retain y → t, t → h, n → e for further iterations.
 
-3.2 Second Iteration:
+   **Second Iteration:**
 
-The second most common 3-gram is `vup`, so we can test v->a, u->n, p->d. And `mu` is the the third most common 2-gram, so m->i or m->o.
+   Next, we look at the second most frequent 3-gram, vup (30 occurrences), and note that v, u, p are among the top 1-grams. Given that v, u, p haven't been mapped yet, and considering common English trigrams like AND, we propose v → a, u → n, p → d, making vup → and.
 
-Then replaced these letters in the ciphertext using:
+   Additionally, the 2-gram mu (74 occurrences) is prominent. Since u is now mapped to n, m might correspond to i or o, as in common bigrams like IN or ON. We test both possibilities.
 
-```
-tr 'ytnvupm' 'THEANDO' < ciphertext.txt > out.txt
-tr 'ytnvupm' 'THEANDI' < ciphertext.txt > out.txt
-```
+   Applying these mappings:
 
-3.3 Following iterations:
+   ```sh
+   tr 'ytnvupm' 'THEANDO' < ciphertext.txt > out.txt
+   tr 'ytnvupm' 'THEANDI' < ciphertext.txt > out.txt
+   ```
 
-For the following iterations, we continued this process of mapping the most frequent letters and n-grams and tried to guess words by the context and the letters we have already mapped.
-After several iterations of this process, we were able to reconstruct the original text.
+   By comparing the outputs, we evaluate which version produces more coherent text, refining our understanding of m's mapping.
 
-```
-tr 'ytnvupmxilqchsafbrdzgkejo' 'THEANDIOLWSMRKCVFGYUBXPQJ' < ciphertext.txt > out.txt
-```
+   For instance, the mapping m → o leads to words like `THOq` and `lOTH`, while the mapping m → i leads those words to `THIq` and `lITH`, respectively. It is more likely that m → i is the correct mapping. We can even naively assume that `THIq` represents `THIS` and `lITH` represents `WITH`.
+
+   **Following Iterations:**
+
+   To test our educated guess, we run:
+
+   ```sh
+   tr 'ytnvupmql' 'THEANDISW' < ciphertext.txt > out.txt
+   ```
+
+   The text structure is starting to become clearer. We notice that `x` occurs in many two-letter words. We can infer that `x` must map to a vowel. Based on our current mappings, we can test x → o.
+
+   ```sh
+   tr 'ytnvupmqlx' 'THEANDISWO' < ciphertext.txt > out.txt
+   ```
+
+   It looks good.
+
+   Looking at the word `iOTS`, we can try the mapping i → l for it to represent the word `LOTS`.
+
+   ```sh
+   tr 'ytnvupmqlxi' 'THEANDISWOL' < ciphertext.txt > out.txt
+   ```
+
+   Looking at words `AWAhDS` and `WINNEh`, we try the mapping h → R to create words `AWARDS` and `WINNER`.
+
+   ```sh
+   tr 'ytnvupmqlxih' 'THEANDISWOLR' < ciphertext.txt > out.txt
+   ```
+
+   Looking at the word `WOzLD`, we naively map z → u to create the word `WOULD`.
+
+   ```sh
+   tr 'ytnvupmqlxihz' 'THEANDISWOLRU' < ciphertext.txt > out.txt
+   ```
+
+   Mapping `eATTERNS` to `PATTERNS`, we test e → p.
+
+   ```sh
+   tr 'ytnvupmqlxihze' 'THEANDISWOLRUP' < ciphertext.txt > out.txt
+   ```
+
+   `ArAINST` → `AGAINST` implies r → g.
+
+   ```sh
+   tr 'ytnvupmqlxihzer' 'THEANDISWOLRUPG' < ciphertext.txt > out.txt
+   ```
+
+   `DIREaTOR` → `DIRECTOR` implies a → c.
+
+   ```sh
+   tr 'ytnvupmqlxihzera' 'THEANDISWOLRUPGC' < ciphertext.txt > out.txt
+   ```
+
+   `REfEALED` → `REVEALED` implies f → v.
+
+   ```sh
+   tr 'ytnvupmqlxihzeraf' 'THEANDISWOLRUPGCV' < ciphertext.txt > out.txt
+   ```
+
+   `gETWEEN` → `BETWEEN` implies g → b.
+
+   ```sh
+   tr 'ytnvupmqlxihzerafg' 'THEANDISWOLRUPGCVB' < ciphertext.txt > out.txt
+   ```
+
+   `gILLgOARDS` highly implies that g → b.
+
+   ```sh
+   tr 'ytnvupmqlxihzerafg' 'THEANDISWOLRUPGCVB' < ciphertext.txt > out.txt
+   ```
+
+   `bAVORITE` implies b → f.
+
+   ```sh
+   tr 'ytnvupmqlxihzerafgb' 'THEANDISWOLRUPGCVBF' < ciphertext.txt > out.txt
+   ```
+
+   `CATEGORd` implies d → y.
+
+   ```sh
+   tr 'ytnvupmqlxihzerafgbd' 'THEANDISWOLRUPGCVBFY' < ciphertext.txt > out.txt
+   ```
+
+   `NOcINEE` implies c → m.
+
+   ```sh
+   tr 'ytnvupmqlxihzerafgbdc' 'THEANDISWOLRUPGCVBFYM' < ciphertext.txt > out.txt
+   ```
+
+   `oUST` and `oUBILANT` highly imply that o → j.
+
+   ```sh
+   tr 'ytnvupmqlxihzerafgbdco' 'THEANDISWOLRUPGCVBFYMJ' < ciphertext.txt > out.txt
+   ```
+
+   `EkTRA` implies that k → x.
+
+   ```sh
+   tr 'ytnvupmqlxihzerafgbdcok' 'THEANDISWOLRUPGCVBFYMJX' < ciphertext.txt > out.txt
+   ```
+
+   It is now beginning to become difficult to spot lowercase letters in the text.
+
+   ```sh
+   $ echo {a..z} | tr -d "ytnvupmqlxihzerafgbdcok" | sed 's/ //g'
+   jsw
+   $ echo {A..Z} | tr -d "THEANDISWOLRUPGCVBFYMJX" | sed 's/ //g'
+   KQZ
+   ```
+
+   Since the only lowercase letters that remain, corresponding to the uppercase letters `Q`, `K`, `Z`, are `j`, `s`, `w`, and based on these two words `EjUALLY` and `LIsELY`, we can conclude that j → q, s → k, and by lack of other candidates, w → z.
+
+   ```sh
+   $ tr 'ytnvupmqlxihzerafgbdcokjsw' 'THEANDISWOLRUPGCVBFYMJXQKZ' < ciphertext.txt > out.txt
+   ```
+
+   ```sh
+   $ cat ./out.txt
+   [...]
+   BUT ALL OF THOSE FILMS HAVE HISTORICAL OSCARVOTING PATTERNS AGAINST THEM THE
+   SHAPE OF WATER HAS  NOMINATIONS MORE THAN ANY OTHER FILM AND WAS ALSO
+   NAMED THE YEARS BEST BY THE PRODUCERS AND DIRECTORS GUILDS YET IT WAS NOT
+   NOMINATED FOR A SCREEN ACTORS GUILD AWARD FOR BEST ENSEMBLE AND NO FILM HAS
+   WON BEST PICTURE WITHOUT PREVIOUSLY LANDING AT LEAST THE ACTORS NOMINATION
+   SINCE BRAVEHEART IN  THIS YEAR THE BEST ENSEMBLE SAG ENDED UP GOING TO
+   THREE BILLBOARDS WHICH IS SIGNIFICANT BECAUSE ACTORS MAKE UP THE ACADEMYS
+   LARGEST BRANCH THAT FILM WHILE DIVISIVE ALSO WON THE BEST DRAMA GOLDEN GLOBE
+   AND THE BAFTA BUT ITS FILMMAKER MARTIN MCDONAGH WAS NOT NOMINATED FOR BEST
+   DIRECTOR AND APART FROM ARGO MOVIES THAT LAND BEST PICTURE WITHOUT ALSO
+   EARNING BEST DIRECTOR NOMINATIONS ARE FEW AND FAR BETWEEN
+   ```
+
+   This final substitution reveals the original plaintext, demonstrating the effectiveness of frequency analysis in breaking monoalphabetic ciphers.
+
+   **Final Mapping Table:**
+
+   | Ciphertext | Plaintext |
+   |------------|-----------|
+   | a          | C         |
+   | b          | F         |
+   | c          | M         |
+   | d          | Y         |
+   | e          | P         |
+   | f          | V         |
+   | g          | B         |
+   | h          | R         |
+   | i          | L         |
+   | j          | Q         |
+   | k          | X         |
+   | l          | W         |
+   | m          | I         |
+   | n          | E         |
+   | o          | J         |
+   | p          | D         |
+   | q          | S         |
+   | r          | G         |
+   | s          | K         |
+   | t          | H         |
+   | u          | N         |
+   | v          | A         |
+   | w          | Z         |
+   | x          | O         |
+   | y          | T         |
+   | z          | U         |
 
 ## Challenge
