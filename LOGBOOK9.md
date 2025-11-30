@@ -302,4 +302,122 @@ Frequency analysis involves counting the occurrences of each letter in the ciphe
    | y          | T         |
    | z          | U         |
 
-## Challenge
+### Task 2: AES Encryption Modes
+
+**Objective:** Generate a plaintext file and encrypt it using AES-128 in ECB, CBC, and CTR modes with OpenSSL, analyzing required flags and mode differences.
+
+**Procedure:**
+
+1. **Generate plaintext.txt:**
+
+   Create a file with at least 1000 bytes using a Python script.
+
+   ```python
+   #!/usr/bin/env python3
+   text = "This is a secret message for cryptography lab. " * 100
+   with open("plaintext.txt", "w") as f:
+       f.write(text[:1024])  # Exactly 1024 characters
+   ```
+
+   Run and verify:
+
+   ```sh
+   $ python3 generate_plaintext.py
+   $ wc -c plaintext.txt
+   1024 plaintext.txt
+   $ head -c 100 plaintext.txt
+   This is a secret message for cryptography lab. This is a secret message for cryptography lab. This is a sec
+   ```
+
+2. **Encryption:**
+
+   Use key: `00112233445566778899aabbccddeeff` and IV: `0102030405060708090a0b0c0d0e0f10` where required.
+
+   **AES-128-ECB:**
+
+   ![ECB encription](docs/images/logbook9/enc_ecb.jpg)
+
+   - **Description:** Simplest AES mode; encrypts each 128-bit block independently with the same key.
+   - Flags: `-aes-128-ecb -e -in plaintext.txt -out cipher_ecb.bin -K <key>`
+   - Command:
+     ```sh
+     openssl enc -aes-128-ecb -e -in plaintext.txt -out cipher_ecb.bin \
+       -K 00112233445566778899aabbccddeeff
+     ```
+   - Difference: No IV; identical blocks produce identical ciphertext, insecure for patterns.
+
+   **AES-128-CBC:**
+
+   ![CBC encription](docs/images/logbook9/enc_cbc.jpg)
+
+   - **Description:** AES mode with chaining; XORs each plaintext block with the previous ciphertext block (or IV) before encryption.
+   - Flags: `-aes-128-cbc -e -in plaintext.txt -out cipher_cbc.bin -K <key> -iv <IV>`
+   - Command:
+     ```sh
+     openssl enc -aes-128-cbc -e -in plaintext.txt -out cipher_cbc.bin \
+       -K 00112233445566778899aabbccddeeff \
+       -iv 0102030405060708090a0b0c0d0e0f10
+     ```
+   - Difference: Uses IV and chaining; hides patterns but sequential; IV reuse weakens security.
+
+   **AES-128-CTR:**
+
+    ![CTR encription](docs/images/logbook9/enc_ctr.jpg)
+
+   - **Description:** AES mode as stream cipher; generates keystream from counter (starting from IV) and XORs with plaintext. Encryption and decryption are identical due to XOR's reversibility.
+   - Flags: `-aes-128-ctr -e -in plaintext.txt -out cipher_ctr.bin -K <key> -iv <IV>`
+   - Command:
+     ```sh
+     openssl enc -aes-128-ctr -e -in plaintext.txt -out cipher_ctr.bin \
+       -K 00112233445566778899aabbccddeeff \
+       -iv 0102030405060708090a0b0c0d0e0f10
+     ```
+   - Difference: No padding; parallelizable; IV reuse catastrophic.
+
+3. **Decryption:**
+
+    ![Decription](docs/images/logbook9/dec_all.jpg)
+
+   All decrypted outputs match `plaintext.txt`.
+
+   **AES-128-ECB:**
+
+   - Flags: `-aes-128-ecb -d -in cipher_ecb.bin -out plain_ecb.txt -K <key>`
+   - Command:
+     ```sh
+     openssl enc -aes-128-ecb -d -in cipher_ecb.bin -out plain_ecb.txt \
+       -K 00112233445566778899aabbccddeeff
+     ```
+
+   **AES-128-CBC:**
+
+   - Flags: `-aes-128-cbc -d -in cipher_cbc.bin -out plain_cbc.txt -K <key> -iv <IV>`
+   - Command:
+     ```sh
+     openssl enc -aes-128-cbc -d -in cipher_cbc.bin -out plain_cbc.txt \
+       -K 00112233445566778899aabbccddeeff \
+       -iv 0102030405060708090a0b0c0d0e0f10
+     ```
+
+   **AES-128-CTR:**
+
+   - Flags: `-aes-128-ctr -d -in cipher_ctr.bin -out plain_ctr.txt -K <key> -iv <IV>`
+   - Command:
+     ```sh
+     openssl enc -aes-128-ctr -d -in cipher_ctr.bin -out plain_ctr.txt \
+       -K 00112233445566778899aabbccddeeff \
+       -iv 0102030405060708090a0b0c0d0e0f10
+     ```
+
+   **Main Difference Between CTR and Others:**
+
+   CTR is a stream cipher (no blocks, no padding, parallelizable, processes byte-by-byte with a keystream), while ECB and CBC are block ciphers (16-byte blocks, sequential in CBC, require padding). CTR encryption/decryption are identical (since XOR is reversible); IV reuse is catastrophic in CTR (repeats keystream, allowing plaintext recovery or key leakage), worse than in CBC (weakens but doesn't immediately break security).
+
+**Key Concepts:**
+
+- **Key**: Secret 128-bit value for AES transformation (e.g., `00112233445566778899aabbccddeeff`);
+- **IV** (Initialization Vector): Non-secret 128-bit value for uniqueness (e.g., `0102030405060708090a0b0c0d0e0f10`);
+- **AES (Advanced Encryption Standard)**: A symmetric block cipher standard that encrypts data in 128-bit blocks using keys of 128, 192, or 256 bits;
+- **Padding**: Technique in block ciphers (ECB/CBC) to fill incomplete 16-byte blocks. Not needed in stream ciphers like CTR;
+- **Keystream**: Pseudo-random byte sequence in stream ciphers (CTR) generated from key and IV, XORed with plaintext for encryption/decryption. Reuse (via IV) allows attackers to XOR ciphertexts and recover plaintexts or key.
+
