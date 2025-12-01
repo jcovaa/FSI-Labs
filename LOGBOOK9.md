@@ -274,7 +274,7 @@ Frequency analysis involves counting the occurrences of each letter in the ciphe
    **Final Mapping Table:**
 
    | Ciphertext | Plaintext |
-   |------------|-----------|
+   | ---------- | --------- |
    | a          | C         |
    | b          | F         |
    | c          | M         |
@@ -362,7 +362,7 @@ Frequency analysis involves counting the occurrences of each letter in the ciphe
 
    **AES-128-CTR:**
 
-    ![CTR encription](docs/images/logbook9/enc_ctr.jpg)
+   ![CTR encription](docs/images/logbook9/enc_ctr.jpg)
 
    - **Description:** AES mode as stream cipher; generates keystream from counter (starting from IV) and XORs with plaintext. Encryption and decryption are identical due to XOR's reversibility.
    - Flags: `-aes-128-ctr -e -in plaintext.txt -out cipher_ctr.bin -K <key> -iv <IV>`
@@ -376,7 +376,7 @@ Frequency analysis involves counting the occurrences of each letter in the ciphe
 
 3. **Decryption:**
 
-    ![Decription](docs/images/logbook9/dec_all.jpg)
+   ![Decription](docs/images/logbook9/dec_all.jpg)
 
    All decrypted outputs match `plaintext.txt`.
 
@@ -421,3 +421,30 @@ Frequency analysis involves counting the occurrences of each letter in the ciphe
 - **Padding**: Technique in block ciphers (ECB/CBC) to fill incomplete 16-byte blocks. Not needed in stream ciphers like CTR;
 - **Keystream**: Pseudo-random byte sequence in stream ciphers (CTR) generated from key and IV, XORed with plaintext for encryption/decryption. Reuse (via IV) allows attackers to XOR ciphertexts and recover plaintexts or key.
 
+### Task 5: Error Propagation – Corrupted Cipher Text
+
+**Objective:** Analyze error propagation in AES modes (ECB, CBC, CTR) by corrupting one byte of ciphertext and observing decryption effects.
+
+`Question:` How much informtion can you recover by decrypting the cor-
+rupted file, if the encryption mode is ECB, CBC, and CTR respectively?
+
+**ECB:** corruption of one byte of a ciphertext block makes that entire 16-byte plaintext block essentially unrecoverable. All other blocks decrypt correctly. Recoverable: everything except the 16-byte block containing the corrupted byte.
+**CBC:** the plaintext block whose ciphertext was modified is completely corrupted (16 bytes). Additionally, the next plaintext block will have its first byte flipped (one byte corrupted). All subsequent blocks decrypt normally. Recoverable: everything except one full 16-byte block and one corrupted byte in the following block.
+**CTR:** corruption of one ciphertext byte affects only the same byte in plaintext. Recoverable: everything except that single corrupted byte.
+
+Procedure:
+
+1. Use the already created text file with 1024 bytes.
+
+```
+$ wc -c plaintext.txt
+   1024 plaintext.txt
+```
+
+2. Using the same files encrypted files from Task 2.
+
+`cipher_ecb.bin`, `cipher_cbc.bin`, `cipher_ctr.bin`
+
+3. Corrupt one byte in each ciphertext file using bless hex editor.
+
+We have to corrupt the `50 * G` byte (where G = group number), so the the byte to be corrupted is the `150` byte (50 \* 3 = 150).
