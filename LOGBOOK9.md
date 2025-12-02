@@ -448,3 +448,84 @@ $ wc -c plaintext.txt
 3. Corrupt one byte in each ciphertext file using bless hex editor.
 
 We have to corrupt the `50 * G` byte (where G = group number), so the the byte to be corrupted is the `150` byte (50 \* 3 = 150).
+
+3.1 Corrupt `cipher_ecb.bin` (AES-128-ECB):
+
+![ECB corrupted](/docs/images/logbook9/corrupt_ecb.png)
+
+The value to corrupt is on line 00000090, column 6. We changed `6D` to `6C`.
+
+3.2 Corrupt `cipher_cbc.bin` (AES-128-CBC):
+
+![CBC corrupted](/docs/images/logbook9/corrupt_cbc.png)
+
+The value to corrupt is on line 00000090, column 6. We changed `99` to `98`.
+
+3.3 Corrupt `cipher_ctr.bin` (AES-128-CTR):
+
+![CTR corrupted](/docs/images/logbook9/corrupt_ctr.png)
+
+The value to corrupt is on line 00000090, column 6. We changed `D3` to `D2`.
+
+4. Decrypt the corrupted files.
+
+4.1 Decrypt corrupted `cipher_ecb.bin`:
+
+```
+$ openssl enc -aes-128-ecb -d -in corrupt_ecb.bin -out decrypt_ecb.txt \
+  -K 00112233445566778899aabbccddeeff
+```
+
+4.2 Decrypt corrupted `cipher_cbc.bin`:
+
+```
+$ openssl enc -aes-128-cbc -d -in corrupt_cbc.bin -
+  out decrypt_cbc.txt \
+  -K 00112233445566778899aabbccddeeff \
+  -iv 0102030405060708090a0b0c0d0e0f10
+```
+
+4.3 Decrypt corrupted `cipher_ctr.bin`:
+
+```
+$ openssl enc -aes-128-ctr -d -in corrupt_ctr.bin -
+  out decrypt_ctr.txt \
+  -K 00112233445566778899aabbccddeeff \
+  -iv 0102030405060708090a0b0c0d0
+```
+
+5. Check the decrypted files.
+
+5.1 Check `decrypt_ecb.txt`:
+
+![ECB decrypted](/docs/images/logbook9/plain_corrupt_ecb.png)
+
+As expected, only the 16-byte block containing the corrupted byte is fully corrupted. The rest of the plaintext is intact.
+
+As we can see in the image above, the text `s is a secret me` changed to `ThiÚ*ý(âtq¶whâ÷Ù`.
+
+5.2 Check `decrypt_cbc.txt`:
+
+![CBC decrypted](/docs/images/logbook9/plain_corrupt_cbc.png)
+
+As expected, the 16-byte block containing the corrupted byte is fully corrupted. The rest of the plaintext is intact.
+
+As we can see in the image above, the text `s is a secret me` changed to `ŒÚŸùàÖ~gÍÞà`.
+
+5.3 Check `decrypt_ctr.txt`:
+
+![CTR decrypted](/docs/images/logbook9/plain_corrupt_ctr.png)
+
+As expected, only the single byte corresponding to the corrupted ciphertext byte is corrupted. The rest of the plaintext is intact.
+
+As we can see in the image above, the text ` ` (space) changed to `!`.
+
+**Conclusion:** This task validated the theoretical error propagation characteristics of different AES encryption modes when a single byte of ciphertext is corrupted:
+
+- **ECB mode**: Corrupting one byte destroyed the entire 16-byte block containing it (bytes 144-159), while all other blocks remained intact. This confirms ECB's localized error propagation due to independent block encryption.
+
+- **CBC mode**: The corruption destroyed its entire 16-byte block and flipped one corresponding byte in the next block (17 bytes total lost) due to CBC's chaining mechanism. All subsequent blocks decrypted correctly, demonstrating limited error propagation.
+
+- **CTR mode**: Only the single corrupted byte was affected (space changed to `!`), with all other bytes decrypting perfectly. This confirms CTR's minimal error propagation as a stream cipher.
+
+## Challenge
