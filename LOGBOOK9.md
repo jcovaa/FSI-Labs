@@ -16,291 +16,291 @@ Frequency analysis involves counting the occurrences of each letter in the ciphe
 
 1. **Establish a reference for English letter frequencies:**
 
-   To perform frequency analysis, we first need a baseline of how often letters appear in typical English text. Based on linguistic studies, the most frequent single letters (1-grams) are E, T, A, O, I, N. Common bigrams (2-grams) include TH, HE, IN, ER, AN, RE. Trigrams (3-grams) often seen are THE, AND, ING, HER, ERE, ENT. These serve as our reference for mapping ciphertext frequencies.
+To perform frequency analysis, we first need a baseline of how often letters appear in typical English text. Based on linguistic studies, the most frequent single letters (1-grams) are E, T, A, O, I, N. Common bigrams (2-grams) include TH, HE, IN, ER, AN, RE. Trigrams (3-grams) often seen are THE, AND, ING, HER, ERE, ENT. These serve as our reference for mapping ciphertext frequencies.
 
 2. **Analyze the ciphertext's frequency distribution:**
 
-   We use a script (`freq.py`) to compute the frequency of 1-grams, 2-grams, and 3-grams in the ciphertext. This provides a ranked list of the most common elements, which we compare against the English reference.
+We use a script (`freq.py`) to compute the frequency of 1-grams, 2-grams, and 3-grams in the ciphertext. This provides a ranked list of the most common elements, which we compare against the English reference.
 
-   Running `./freq.py` yields:
+Running `./freq.py` yields:
 
-   ```
-   -------------------------------------
-   1-gram (top 20):
-   n: 488
-   y: 373
-   v: 348
-   x: 291
-   u: 280
-   q: 276
-   m: 264
-   h: 235
-   t: 183
-   i: 166
-   p: 156
-   a: 116
-   c: 104
-   z: 95
-   l: 90
-   g: 83
-   b: 83
-   r: 82
-   e: 76
-   d: 59
-   -------------------------------------
-   2-gram (top 20):
-   yt: 115
-   tn: 89
-   mu: 74
-   nh: 58
-   vh: 57
-   hn: 57
-   vu: 56
-   nq: 53
-   xu: 52
-   up: 46
-   xh: 45
-   yn: 44
-   np: 44
-   vy: 44
-   nu: 42
-   qy: 39
-   vq: 33
-   vi: 32
-   gn: 32
-   av: 31
-   -------------------------------------
-   3-gram (top 20):
-   ytn: 78
-   vup: 30
-   mur: 20
-   ynh: 18
-   xzy: 16
-   mxu: 14
-   gnq: 14
-   ytv: 13
-   nqy: 13
-   vii: 13
-   bxh: 13
-   lvq: 12
-   nuy: 12
-   vyn: 12
-   uvy: 11
-   lmu: 11
-   nvh: 11
-   cmu: 11
-   tmq: 10
-   vhp: 10
-   ```
+```
+-------------------------------------
+1-gram (top 20):
+n: 488
+y: 373
+v: 348
+x: 291
+u: 280
+q: 276
+m: 264
+h: 235
+t: 183
+i: 166
+p: 156
+a: 116
+c: 104
+z: 95
+l: 90
+g: 83
+b: 83
+r: 82
+e: 76
+d: 59
+-------------------------------------
+2-gram (top 20):
+yt: 115
+tn: 89
+mu: 74
+nh: 58
+vh: 57
+hn: 57
+vu: 56
+nq: 53
+xu: 52
+up: 46
+xh: 45
+yn: 44
+np: 44
+vy: 44
+nu: 42
+qy: 39
+vq: 33
+vi: 32
+gn: 32
+av: 31
+-------------------------------------
+3-gram (top 20):
+ytn: 78
+vup: 30
+mur: 20
+ynh: 18
+xzy: 16
+mxu: 14
+gnq: 14
+ytv: 13
+nqy: 13
+vii: 13
+bxh: 13
+lvq: 12
+nuy: 12
+vyn: 12
+uvy: 11
+lmu: 11
+nvh: 11
+cmu: 11
+tmq: 10
+vhp: 10
+```
 
 3. **Iterative mapping and refinement:**
 
-   The decryption process is iterative: we propose mappings based on frequency matches, apply them to the ciphertext, inspect the resulting text for recognizable English patterns, and adjust mappings accordingly. This trial-and-error approach leverages context clues like common words, prefixes, and suffixes to validate or refute hypotheses.
+The decryption process is iterative: we propose mappings based on frequency matches, apply them to the ciphertext, inspect the resulting text for recognizable English patterns, and adjust mappings accordingly. This trial-and-error approach leverages context clues like common words, prefixes, and suffixes to validate or refute hypotheses.
 
-   **First Iteration:**
+**First Iteration:**
 
-   Observing the top 1-grams (n, y, v) and the top 3-gram (ytn), we hypothesize that these correspond to the most frequent English letters and trigram. Specifically, since E, T, H are the top 1-grams and THE is the top trigram, we map y → t, t → h, n → e. This is a logical starting point because ytn's frequency suggests it might represent THE.
+Observing the top 1-grams (n, y, v) and the top 3-gram (ytn), we hypothesize that these correspond to the most frequent English letters and trigram. Specifically, since E, T, H are the top 1-grams and THE is the top trigram, we map y → t, t → h, n → e. This is a logical starting point because ytn's frequency suggests it might represent THE.
 
-   To test this, we apply the substitution using the `tr` command:
+To test this, we apply the substitution using the `tr` command:
 
-   ```sh
-   $ tr 'ytn' 'THE' < ciphertext.txt > out.txt
-   ```
+```sh
+$ tr 'ytn' 'THE' < ciphertext.txt > out.txt
+```
 
-   Examining the output:
+Examining the output:
 
-   ```
-   THE xqavhq Tzhu  xu qzupvd lHmaH qEEcq vgxzT hmrHT vbTEh THmq ixur qThvurE
-   vlvhpq Thme THE gvrrEh bEEiq imsE v uxuvrEuvhmvu Txx
+```
+THE xqavhq Tzhu  xu qzupvd lHmaH qEEcq vgxzT hmrHT vbTEh THmq ixur qThvurE
+vlvhpq Thme THE gvrrEh bEEiq imsE v uxuvrEuvhmvu Txx
 
-   THE vlvhpq hvaE lvq gxxsEupEp gd THE pEcmqE xb HvhfEd lEmuqTEmu vT mTq xzTqET
-   vup THE veevhEuT mceixqmxu xb Hmq bmic axcevud vT THE Eup vup mT lvq qHveEp gd
-   THE EcEhrEuaE xb cETxx TmcEq ze givasrxlu eximTmaq vhcavupd vaTmfmqc vup
-   [...]
-   ```
+THE vlvhpq hvaE lvq gxxsEupEp gd THE pEcmqE xb HvhfEd lEmuqTEmu vT mTq xzTqET
+vup THE veevhEuT mceixqmxu xb Hmq bmic axcevud vT THE Eup vup mT lvq qHveEp gd
+THE EcEhrEuaE xb cETxx TmcEq ze givasrxlu eximTmaq vhcavupd vaTmfmqc vup
+[...]
+```
 
-   The output shows promising patterns: words like "THE" appear correctly, and sequences resemble English structure. This confirms our initial mappings are likely correct, so we retain y → t, t → h, n → e for further iterations.
+The output shows promising patterns: words like "THE" appear correctly, and sequences resemble English structure. This confirms our initial mappings are likely correct, so we retain y → t, t → h, n → e for further iterations.
 
-   **Second Iteration:**
+**Second Iteration:**
 
-   Next, we look at the second most frequent 3-gram, vup (30 occurrences), and note that v, u, p are among the top 1-grams. Given that v, u, p haven't been mapped yet, and considering common English trigrams like AND, we propose v → a, u → n, p → d, making vup → and.
+Next, we look at the second most frequent 3-gram, vup (30 occurrences), and note that v, u, p are among the top 1-grams. Given that v, u, p haven't been mapped yet, and considering common English trigrams like AND, we propose v → a, u → n, p → d, making vup → and.
 
-   Additionally, the 2-gram mu (74 occurrences) is prominent. Since u is now mapped to n, m might correspond to i or o, as in common bigrams like IN or ON. We test both possibilities.
+Additionally, the 2-gram mu (74 occurrences) is prominent. Since u is now mapped to n, m might correspond to i or o, as in common bigrams like IN or ON. We test both possibilities.
 
-   Applying these mappings:
+Applying these mappings:
 
-   ```sh
-   tr 'ytnvupm' 'THEANDO' < ciphertext.txt > out.txt
-   tr 'ytnvupm' 'THEANDI' < ciphertext.txt > out.txt
-   ```
+```sh
+tr 'ytnvupm' 'THEANDO' < ciphertext.txt > out.txt
+tr 'ytnvupm' 'THEANDI' < ciphertext.txt > out.txt
+```
 
-   By comparing the outputs, we evaluate which version produces more coherent text, refining our understanding of m's mapping.
+By comparing the outputs, we evaluate which version produces more coherent text, refining our understanding of m's mapping.
 
-   For instance, the mapping m → o leads to words like `THOq` and `lOTH`, while the mapping m → i leads those words to `THIq` and `lITH`, respectively. It is more likely that m → i is the correct mapping. We can even naively assume that `THIq` represents `THIS` and `lITH` represents `WITH`.
+For instance, the mapping m → o leads to words like `THOq` and `lOTH`, while the mapping m → i leads those words to `THIq` and `lITH`, respectively. It is more likely that m → i is the correct mapping. We can even naively assume that `THIq` represents `THIS` and `lITH` represents `WITH`.
 
-   **Following Iterations:**
+**Following Iterations:**
 
-   To test our educated guess, we run:
+To test our educated guess, we run:
 
-   ```sh
-   tr 'ytnvupmql' 'THEANDISW' < ciphertext.txt > out.txt
-   ```
+```sh
+tr 'ytnvupmql' 'THEANDISW' < ciphertext.txt > out.txt
+```
 
-   The text structure is starting to become clearer. We notice that `x` occurs in many two-letter words. We can infer that `x` must map to a vowel. Based on our current mappings, we can test x → o.
+The text structure is starting to become clearer. We notice that `x` occurs in many two-letter words. We can infer that `x` must map to a vowel. Based on our current mappings, we can test x → o.
 
-   ```sh
-   tr 'ytnvupmqlx' 'THEANDISWO' < ciphertext.txt > out.txt
-   ```
+```sh
+tr 'ytnvupmqlx' 'THEANDISWO' < ciphertext.txt > out.txt
+```
 
-   It looks good.
+It looks good.
 
-   Looking at the word `iOTS`, we can try the mapping i → l for it to represent the word `LOTS`.
+Looking at the word `iOTS`, we can try the mapping i → l for it to represent the word `LOTS`.
 
-   ```sh
-   tr 'ytnvupmqlxi' 'THEANDISWOL' < ciphertext.txt > out.txt
-   ```
+```sh
+tr 'ytnvupmqlxi' 'THEANDISWOL' < ciphertext.txt > out.txt
+```
 
-   Looking at words `AWAhDS` and `WINNEh`, we try the mapping h → R to create words `AWARDS` and `WINNER`.
+Looking at words `AWAhDS` and `WINNEh`, we try the mapping h → R to create words `AWARDS` and `WINNER`.
 
-   ```sh
-   tr 'ytnvupmqlxih' 'THEANDISWOLR' < ciphertext.txt > out.txt
-   ```
+```sh
+tr 'ytnvupmqlxih' 'THEANDISWOLR' < ciphertext.txt > out.txt
+```
 
-   Looking at the word `WOzLD`, we naively map z → u to create the word `WOULD`.
+Looking at the word `WOzLD`, we naively map z → u to create the word `WOULD`.
 
-   ```sh
-   tr 'ytnvupmqlxihz' 'THEANDISWOLRU' < ciphertext.txt > out.txt
-   ```
+```sh
+tr 'ytnvupmqlxihz' 'THEANDISWOLRU' < ciphertext.txt > out.txt
+```
 
-   Mapping `eATTERNS` to `PATTERNS`, we test e → p.
+Mapping `eATTERNS` to `PATTERNS`, we test e → p.
 
-   ```sh
-   tr 'ytnvupmqlxihze' 'THEANDISWOLRUP' < ciphertext.txt > out.txt
-   ```
+```sh
+tr 'ytnvupmqlxihze' 'THEANDISWOLRUP' < ciphertext.txt > out.txt
+```
 
-   `ArAINST` → `AGAINST` implies r → g.
+`ArAINST` → `AGAINST` implies r → g.
 
-   ```sh
-   tr 'ytnvupmqlxihzer' 'THEANDISWOLRUPG' < ciphertext.txt > out.txt
-   ```
+```sh
+tr 'ytnvupmqlxihzer' 'THEANDISWOLRUPG' < ciphertext.txt > out.txt
+```
 
-   `DIREaTOR` → `DIRECTOR` implies a → c.
+`DIREaTOR` → `DIRECTOR` implies a → c.
 
-   ```sh
-   tr 'ytnvupmqlxihzera' 'THEANDISWOLRUPGC' < ciphertext.txt > out.txt
-   ```
+```sh
+tr 'ytnvupmqlxihzera' 'THEANDISWOLRUPGC' < ciphertext.txt > out.txt
+```
 
-   `REfEALED` → `REVEALED` implies f → v.
+`REfEALED` → `REVEALED` implies f → v.
 
-   ```sh
-   tr 'ytnvupmqlxihzeraf' 'THEANDISWOLRUPGCV' < ciphertext.txt > out.txt
-   ```
+```sh
+tr 'ytnvupmqlxihzeraf' 'THEANDISWOLRUPGCV' < ciphertext.txt > out.txt
+```
 
-   `gETWEEN` → `BETWEEN` implies g → b.
+`gETWEEN` → `BETWEEN` implies g → b.
 
-   ```sh
-   tr 'ytnvupmqlxihzerafg' 'THEANDISWOLRUPGCVB' < ciphertext.txt > out.txt
-   ```
+```sh
+tr 'ytnvupmqlxihzerafg' 'THEANDISWOLRUPGCVB' < ciphertext.txt > out.txt
+```
 
-   `gILLgOARDS` highly implies that g → b.
+`gILLgOARDS` highly implies that g → b.
 
-   ```sh
-   tr 'ytnvupmqlxihzerafg' 'THEANDISWOLRUPGCVB' < ciphertext.txt > out.txt
-   ```
+```sh
+tr 'ytnvupmqlxihzerafg' 'THEANDISWOLRUPGCVB' < ciphertext.txt > out.txt
+```
 
-   `bAVORITE` implies b → f.
+`bAVORITE` implies b → f.
 
-   ```sh
-   tr 'ytnvupmqlxihzerafgb' 'THEANDISWOLRUPGCVBF' < ciphertext.txt > out.txt
-   ```
+```sh
+tr 'ytnvupmqlxihzerafgb' 'THEANDISWOLRUPGCVBF' < ciphertext.txt > out.txt
+```
 
-   `CATEGORd` implies d → y.
+`CATEGORd` implies d → y.
 
-   ```sh
-   tr 'ytnvupmqlxihzerafgbd' 'THEANDISWOLRUPGCVBFY' < ciphertext.txt > out.txt
-   ```
+```sh
+tr 'ytnvupmqlxihzerafgbd' 'THEANDISWOLRUPGCVBFY' < ciphertext.txt > out.txt
+```
 
-   `NOcINEE` implies c → m.
+`NOcINEE` implies c → m.
 
-   ```sh
-   tr 'ytnvupmqlxihzerafgbdc' 'THEANDISWOLRUPGCVBFYM' < ciphertext.txt > out.txt
-   ```
+```sh
+tr 'ytnvupmqlxihzerafgbdc' 'THEANDISWOLRUPGCVBFYM' < ciphertext.txt > out.txt
+```
 
-   `oUST` and `oUBILANT` highly imply that o → j.
+`oUST` and `oUBILANT` highly imply that o → j.
 
-   ```sh
-   tr 'ytnvupmqlxihzerafgbdco' 'THEANDISWOLRUPGCVBFYMJ' < ciphertext.txt > out.txt
-   ```
+```sh
+tr 'ytnvupmqlxihzerafgbdco' 'THEANDISWOLRUPGCVBFYMJ' < ciphertext.txt > out.txt
+```
 
-   `EkTRA` implies that k → x.
+`EkTRA` implies that k → x.
 
-   ```sh
-   tr 'ytnvupmqlxihzerafgbdcok' 'THEANDISWOLRUPGCVBFYMJX' < ciphertext.txt > out.txt
-   ```
+```sh
+tr 'ytnvupmqlxihzerafgbdcok' 'THEANDISWOLRUPGCVBFYMJX' < ciphertext.txt > out.txt
+```
 
-   It is now beginning to become difficult to spot lowercase letters in the text.
+It is now beginning to become difficult to spot lowercase letters in the text.
 
-   ```sh
-   $ echo {a..z} | tr -d "ytnvupmqlxihzerafgbdcok" | sed 's/ //g'
-   jsw
-   $ echo {A..Z} | tr -d "THEANDISWOLRUPGCVBFYMJX" | sed 's/ //g'
-   KQZ
-   ```
+```sh
+$ echo {a..z} | tr -d "ytnvupmqlxihzerafgbdcok" | sed 's/ //g'
+jsw
+$ echo {A..Z} | tr -d "THEANDISWOLRUPGCVBFYMJX" | sed 's/ //g'
+KQZ
+```
 
-   Since the only lowercase letters that remain, corresponding to the uppercase letters `Q`, `K`, `Z`, are `j`, `s`, `w`, and based on these two words `EjUALLY` and `LIsELY`, we can conclude that j → q, s → k, and by lack of other candidates, w → z.
+Since the only lowercase letters that remain, corresponding to the uppercase letters `Q`, `K`, `Z`, are `j`, `s`, `w`, and based on these two words `EjUALLY` and `LIsELY`, we can conclude that j → q, s → k, and by lack of other candidates, w → z.
 
-   ```sh
-   $ tr 'ytnvupmqlxihzerafgbdcokjsw' 'THEANDISWOLRUPGCVBFYMJXQKZ' < ciphertext.txt > out.txt
-   ```
+```sh
+$ tr 'ytnvupmqlxihzerafgbdcokjsw' 'THEANDISWOLRUPGCVBFYMJXQKZ' < ciphertext.txt > out.txt
+```
 
-   ```sh
-   $ cat ./out.txt
-   [...]
-   BUT ALL OF THOSE FILMS HAVE HISTORICAL OSCARVOTING PATTERNS AGAINST THEM THE
-   SHAPE OF WATER HAS  NOMINATIONS MORE THAN ANY OTHER FILM AND WAS ALSO
-   NAMED THE YEARS BEST BY THE PRODUCERS AND DIRECTORS GUILDS YET IT WAS NOT
-   NOMINATED FOR A SCREEN ACTORS GUILD AWARD FOR BEST ENSEMBLE AND NO FILM HAS
-   WON BEST PICTURE WITHOUT PREVIOUSLY LANDING AT LEAST THE ACTORS NOMINATION
-   SINCE BRAVEHEART IN  THIS YEAR THE BEST ENSEMBLE SAG ENDED UP GOING TO
-   THREE BILLBOARDS WHICH IS SIGNIFICANT BECAUSE ACTORS MAKE UP THE ACADEMYS
-   LARGEST BRANCH THAT FILM WHILE DIVISIVE ALSO WON THE BEST DRAMA GOLDEN GLOBE
-   AND THE BAFTA BUT ITS FILMMAKER MARTIN MCDONAGH WAS NOT NOMINATED FOR BEST
-   DIRECTOR AND APART FROM ARGO MOVIES THAT LAND BEST PICTURE WITHOUT ALSO
-   EARNING BEST DIRECTOR NOMINATIONS ARE FEW AND FAR BETWEEN
-   ```
+```sh
+$ cat ./out.txt
+[...]
+BUT ALL OF THOSE FILMS HAVE HISTORICAL OSCARVOTING PATTERNS AGAINST THEM THE
+SHAPE OF WATER HAS  NOMINATIONS MORE THAN ANY OTHER FILM AND WAS ALSO
+NAMED THE YEARS BEST BY THE PRODUCERS AND DIRECTORS GUILDS YET IT WAS NOT
+NOMINATED FOR A SCREEN ACTORS GUILD AWARD FOR BEST ENSEMBLE AND NO FILM HAS
+WON BEST PICTURE WITHOUT PREVIOUSLY LANDING AT LEAST THE ACTORS NOMINATION
+SINCE BRAVEHEART IN  THIS YEAR THE BEST ENSEMBLE SAG ENDED UP GOING TO
+THREE BILLBOARDS WHICH IS SIGNIFICANT BECAUSE ACTORS MAKE UP THE ACADEMYS
+LARGEST BRANCH THAT FILM WHILE DIVISIVE ALSO WON THE BEST DRAMA GOLDEN GLOBE
+AND THE BAFTA BUT ITS FILMMAKER MARTIN MCDONAGH WAS NOT NOMINATED FOR BEST
+DIRECTOR AND APART FROM ARGO MOVIES THAT LAND BEST PICTURE WITHOUT ALSO
+EARNING BEST DIRECTOR NOMINATIONS ARE FEW AND FAR BETWEEN
+```
 
-   This final substitution reveals the original plaintext, demonstrating the effectiveness of frequency analysis in breaking monoalphabetic ciphers.
+This final substitution reveals the original plaintext, demonstrating the effectiveness of frequency analysis in breaking monoalphabetic ciphers.
 
-   **Final Mapping Table:**
+**Final Mapping Table:**
 
-   | Ciphertext | Plaintext |
-   | ---------- | --------- |
-   | a          | C         |
-   | b          | F         |
-   | c          | M         |
-   | d          | Y         |
-   | e          | P         |
-   | f          | V         |
-   | g          | B         |
-   | h          | R         |
-   | i          | L         |
-   | j          | Q         |
-   | k          | X         |
-   | l          | W         |
-   | m          | I         |
-   | n          | E         |
-   | o          | J         |
-   | p          | D         |
-   | q          | S         |
-   | r          | G         |
-   | s          | K         |
-   | t          | H         |
-   | u          | N         |
-   | v          | A         |
-   | w          | Z         |
-   | x          | O         |
-   | y          | T         |
-   | z          | U         |
+| Ciphertext | Plaintext |
+| ---------- | --------- |
+| a          | C         |
+| b          | F         |
+| c          | M         |
+| d          | Y         |
+| e          | P         |
+| f          | V         |
+| g          | B         |
+| h          | R         |
+| i          | L         |
+| j          | Q         |
+| k          | X         |
+| l          | W         |
+| m          | I         |
+| n          | E         |
+| o          | J         |
+| p          | D         |
+| q          | S         |
+| r          | G         |
+| s          | K         |
+| t          | H         |
+| u          | N         |
+| v          | A         |
+| w          | Z         |
+| x          | O         |
+| y          | T         |
+| z          | U         |
 
 ### Task 2: AES Encryption Modes
 
@@ -310,108 +310,112 @@ Frequency analysis involves counting the occurrences of each letter in the ciphe
 
 1. **Generate plaintext.txt:**
 
-   Create a file with at least 1000 bytes using a Python script.
+Create a file with at least 1000 bytes using a Python script.
 
-   ```python
-   #!/usr/bin/env python3
-   text = "This is a secret message for cryptography lab. " * 100
-   with open("plaintext.txt", "w") as f:
-       f.write(text[:1024])  # Exactly 1024 characters
-   ```
+```python
+#!/usr/bin/env python3
+text = "This is a secret message for cryptography lab. " * 100
+with open("plaintext.txt", "w") as f:
+    f.write(text[:1024])  # Exactly 1024 characters
+```
 
-   Run and verify:
+Run and verify:
 
-   ```sh
-   $ python3 generate_plaintext.py
-   $ wc -c plaintext.txt
-   1024 plaintext.txt
-   $ head -c 100 plaintext.txt
-   This is a secret message for cryptography lab. This is a secret message for cryptography lab. This is a sec
-   ```
+```sh
+$ python3 generate_plaintext.py
+$ wc -c plaintext.txt
+1024 plaintext.txt
+$ head -c 100 plaintext.txt
+This is a secret message for cryptography lab. This is a secret message for cryptography lab. This is a sec
+```
 
 2. **Encryption:**
 
-   Use key: `00112233445566778899aabbccddeeff` and IV: `0102030405060708090a0b0c0d0e0f10` where required.
+Use key: `00112233445566778899aabbccddeeff` and IV: `0102030405060708090a0b0c0d0e0f10` where required.
 
-   **AES-128-ECB:**
+**AES-128-ECB:**
 
-   ![ECB encription](docs/images/logbook9/enc_ecb.jpg)
+![ECB encription](docs/images/logbook9/enc_ecb.jpg)
+_Figure 1: AES-128-ECB encrypted file_
 
-   - **Description:** Simplest AES mode; encrypts each 128-bit block independently with the same key.
-   - Flags: `-aes-128-ecb -e -in plaintext.txt -out cipher_ecb.bin -K <key>`
-   - Command:
-     ```sh
-     openssl enc -aes-128-ecb -e -in plaintext.txt -out cipher_ecb.bin \
-       -K 00112233445566778899aabbccddeeff
-     ```
-   - Difference: No IV; identical blocks produce identical ciphertext, insecure for patterns.
+- **Description:** Simplest AES mode; encrypts each 128-bit block independently with the same key.
+- Flags: `-aes-128-ecb -e -in plaintext.txt -out cipher_ecb.bin -K <key>`
+- Command:
+  ```sh
+  openssl enc -aes-128-ecb -e -in plaintext.txt -out cipher_ecb.bin \
+    -K 00112233445566778899aabbccddeeff
+  ```
+- Difference: No IV; identical blocks produce identical ciphertext, insecure for patterns.
 
-   **AES-128-CBC:**
+**AES-128-CBC:**
 
-   ![CBC encription](docs/images/logbook9/enc_cbc.jpg)
+![CBC encription](docs/images/logbook9/enc_cbc.jpg)
+_Figure 2: AES-128-CBC encrypted file_
 
-   - **Description:** AES mode with chaining; XORs each plaintext block with the previous ciphertext block (or IV) before encryption.
-   - Flags: `-aes-128-cbc -e -in plaintext.txt -out cipher_cbc.bin -K <key> -iv <IV>`
-   - Command:
-     ```sh
-     openssl enc -aes-128-cbc -e -in plaintext.txt -out cipher_cbc.bin \
-       -K 00112233445566778899aabbccddeeff \
-       -iv 0102030405060708090a0b0c0d0e0f10
-     ```
-   - Difference: Uses IV and chaining; hides patterns but sequential; IV reuse weakens security.
+- **Description:** AES mode with chaining; XORs each plaintext block with the previous ciphertext block (or IV) before encryption.
+- Flags: `-aes-128-cbc -e -in plaintext.txt -out cipher_cbc.bin -K <key> -iv <IV>`
+- Command:
+  ```sh
+  openssl enc -aes-128-cbc -e -in plaintext.txt -out cipher_cbc.bin \
+    -K 00112233445566778899aabbccddeeff \
+    -iv 0102030405060708090a0b0c0d0e0f10
+  ```
+- Difference: Uses IV and chaining; hides patterns but sequential; IV reuse weakens security.
 
-   **AES-128-CTR:**
+**AES-128-CTR:**
 
-   ![CTR encription](docs/images/logbook9/enc_ctr.jpg)
+![CTR encription](docs/images/logbook9/enc_ctr.jpg)
+_Figure 3: AES-128-CTR encrypted file_
 
-   - **Description:** AES mode as stream cipher; generates keystream from counter (starting from IV) and XORs with plaintext. Encryption and decryption are identical due to XOR's reversibility.
-   - Flags: `-aes-128-ctr -e -in plaintext.txt -out cipher_ctr.bin -K <key> -iv <IV>`
-   - Command:
-     ```sh
-     openssl enc -aes-128-ctr -e -in plaintext.txt -out cipher_ctr.bin \
-       -K 00112233445566778899aabbccddeeff \
-       -iv 0102030405060708090a0b0c0d0e0f10
-     ```
-   - Difference: No padding; parallelizable; IV reuse catastrophic.
+- **Description:** AES mode as stream cipher; generates keystream from counter (starting from IV) and XORs with plaintext. Encryption and decryption are identical due to XOR's reversibility.
+- Flags: `-aes-128-ctr -e -in plaintext.txt -out cipher_ctr.bin -K <key> -iv <IV>`
+- Command:
+  ```sh
+  openssl enc -aes-128-ctr -e -in plaintext.txt -out cipher_ctr.bin \
+    -K 00112233445566778899aabbccddeeff \
+    -iv 0102030405060708090a0b0c0d0e0f10
+  ```
+- Difference: No padding; parallelizable; IV reuse catastrophic.
 
 3. **Decryption:**
 
-   ![Decription](docs/images/logbook9/dec_all.jpg)
+![Decription](docs/images/logbook9/dec_all.jpg)
+_Figure 4: Decrypting files from all modes_
 
-   All decrypted outputs match `plaintext.txt`.
+All decrypted outputs match `plaintext.txt`.
 
-   **AES-128-ECB:**
+**AES-128-ECB:**
 
-   - Flags: `-aes-128-ecb -d -in cipher_ecb.bin -out plain_ecb.txt -K <key>`
-   - Command:
-     ```sh
-     openssl enc -aes-128-ecb -d -in cipher_ecb.bin -out plain_ecb.txt \
-       -K 00112233445566778899aabbccddeeff
-     ```
+- Flags: `-aes-128-ecb -d -in cipher_ecb.bin -out plain_ecb.txt -K <key>`
+- Command:
+  ```sh
+  openssl enc -aes-128-ecb -d -in cipher_ecb.bin -out plain_ecb.txt \
+    -K 00112233445566778899aabbccddeeff
+  ```
 
-   **AES-128-CBC:**
+**AES-128-CBC:**
 
-   - Flags: `-aes-128-cbc -d -in cipher_cbc.bin -out plain_cbc.txt -K <key> -iv <IV>`
-   - Command:
-     ```sh
-     openssl enc -aes-128-cbc -d -in cipher_cbc.bin -out plain_cbc.txt \
-       -K 00112233445566778899aabbccddeeff \
-       -iv 0102030405060708090a0b0c0d0e0f10
-     ```
+- Flags: `-aes-128-cbc -d -in cipher_cbc.bin -out plain_cbc.txt -K <key> -iv <IV>`
+- Command:
+  ```sh
+  openssl enc -aes-128-cbc -d -in cipher_cbc.bin -out plain_cbc.txt \
+    -K 00112233445566778899aabbccddeeff \
+    -iv 0102030405060708090a0b0c0d0e0f10
+  ```
 
-   **AES-128-CTR:**
+**AES-128-CTR:**
 
-   - Flags: `-aes-128-ctr -d -in cipher_ctr.bin -out plain_ctr.txt -K <key> -iv <IV>`
-   - Command:
-     ```sh
-     openssl enc -aes-128-ctr -d -in cipher_ctr.bin -out plain_ctr.txt \
-       -K 00112233445566778899aabbccddeeff \
-       -iv 0102030405060708090a0b0c0d0e0f10
-     ```
+- Flags: `-aes-128-ctr -d -in cipher_ctr.bin -out plain_ctr.txt -K <key> -iv <IV>`
+- Command:
+  ```sh
+  openssl enc -aes-128-ctr -d -in cipher_ctr.bin -out plain_ctr.txt \
+    -K 00112233445566778899aabbccddeeff \
+    -iv 0102030405060708090a0b0c0d0e0f10
+  ```
 
-   **Main Difference Between CTR and Others:**
+**Main Difference Between CTR and Others:**
 
-   CTR is a stream cipher (no blocks, no padding, parallelizable, processes byte-by-byte with a keystream), while ECB and CBC are block ciphers (16-byte blocks, sequential in CBC, require padding). CTR encryption/decryption are identical (since XOR is reversible); IV reuse is catastrophic in CTR (repeats keystream, allowing plaintext recovery or key leakage), worse than in CBC (weakens but doesn't immediately break security).
+CTR is a stream cipher (no blocks, no padding, parallelizable, processes byte-by-byte with a keystream), while ECB and CBC are block ciphers (16-byte blocks, sequential in CBC, require padding). CTR encryption/decryption are identical (since XOR is reversible); IV reuse is catastrophic in CTR (repeats keystream, allowing plaintext recovery or key leakage), worse than in CBC (weakens but doesn't immediately break security).
 
 **Key Concepts:**
 
@@ -452,18 +456,21 @@ We have to corrupt the `50 * G` byte (where G = group number), so the the byte t
 3.1 Corrupt `cipher_ecb.bin` (AES-128-ECB):
 
 ![ECB corrupted](/docs/images/logbook9/corrupt_ecb.png)
+_Figure 5: Corrupt byte 150 in cipher text with ECB mode_
 
 The value to corrupt is on line 00000090, column 6. We changed `6D` to `6C`.
 
 3.2 Corrupt `cipher_cbc.bin` (AES-128-CBC):
 
 ![CBC corrupted](/docs/images/logbook9/corrupt_cbc.png)
+_Figure 6: Corrupt byte 150 in cipher text with CBC mode_
 
 The value to corrupt is on line 00000090, column 6. We changed `99` to `98`.
 
 3.3 Corrupt `cipher_ctr.bin` (AES-128-CTR):
 
 ![CTR corrupted](/docs/images/logbook9/corrupt_ctr.png)
+_Figure 7: Corrupt byte 150 in cipher text with CTR mode_
 
 The value to corrupt is on line 00000090, column 6. We changed `D3` to `D2`.
 
@@ -499,6 +506,7 @@ $ openssl enc -aes-128-ctr -d -in corrupt_ctr.bin -
 5.1 Check `decrypt_ecb.txt`:
 
 ![ECB decrypted](/docs/images/logbook9/plain_corrupt_ecb.png)
+_Figure 8: Decrypted ECB file with corrupted content_
 
 As expected, only the 16-byte block containing the corrupted byte is fully corrupted. The rest of the plaintext is intact.
 
@@ -507,6 +515,7 @@ As we can see in the image above, the text `s is a secret me` changed to `ThiÚ*
 5.2 Check `decrypt_cbc.txt`:
 
 ![CBC decrypted](/docs/images/logbook9/plain_corrupt_cbc.png)
+_Figure 9: Decrypted CBC file with corrupted content_
 
 As expected, the 16-byte block containing the corrupted byte is fully corrupted. The rest of the plaintext is intact.
 
@@ -515,6 +524,7 @@ As we can see in the image above, the text `s is a secret me` changed to `ŒÚŸ
 5.3 Check `decrypt_ctr.txt`:
 
 ![CTR decrypted](/docs/images/logbook9/plain_corrupt_ctr.png)
+_Figure 10: ecryptted CTR file with corrupted content_
 
 As expected, only the single byte corresponding to the corrupted ciphertext byte is corrupted. The rest of the plaintext is intact.
 
@@ -529,3 +539,19 @@ As we can see in the image above, the text ` ` (space) changed to `!`.
 - **CTR mode**: Only the single corrupted byte was affected (space changed to `!`), with all other bytes decrypting perfectly. This confirms CTR's minimal error propagation as a stream cipher.
 
 ## Challenge
+
+**Objective:** Decrypt a given ciphertext encrypted using the Vigenère cipher with a unknown key.
+
+**Approach**
+
+bla bla bla bla refine this text to brute force finding the key (size 5) would be expensive (36^5 size 5 combinations of "a..z""0..9")
+
+**Keys tried**
+
+JMMSR - regente
+
+![Uprising Muse lyrics](/docs/images/logbook9/uprising_muse.png)
+
+_Figure 11: Uprising Muse lyrics that answer the challenge question_
+
+As we can see the lyrics of the song "Uprising" by Muse contain the answer for the question: `O que deve acontecer aos gatos gordos?`. The answer is the continuation of the lyrics. The decrypted text ends with `RISE UP AND TAKE THE POWER BACK IT’S TIME`, which in the song continues by saying that `the fat cats had a heart attack You know that their time's coming to an end We have to unify and watch our flag ascend`.
