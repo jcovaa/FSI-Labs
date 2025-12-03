@@ -544,11 +544,59 @@ As we can see in the image above, the text ` ` (space) changed to `!`.
 
 **Approach**
 
-bla bla bla bla refine this text to brute force finding the key (size 5) would be expensive (36^5 size 5 combinations of "a..z""0..9")
+We developed a Python script to decrypt the given ciphertext using a provided key for the Vigenère cipher.
 
-**Keys tried**
+`chalenge.py`
+```py
+import string
 
-JMMSR - regente
+ALFABETO = string.ascii_uppercase + string.digits
+TAM = len(ALFABETO)
+
+def vigenere_decrypt(ciphertext, key):
+    resultado = []
+    key = key.upper()
+    key_index = 0
+
+    for c in ciphertext:
+        if c in ALFABETO:
+            c_idx = ALFABETO.index(c)
+            k_idx = ALFABETO.index(key[key_index % len(key)])
+
+            p_idx = (c_idx - k_idx) % TAM
+            resultado.append(ALFABETO[p_idx])
+
+            key_index += 1
+        else:
+            resultado.append(c)
+
+    return "".join(resultado)
+
+ciphertext = "N516MHZIFBN5OEDSVKGIY9WD7T4MD9YBP6MJDWDPY0WFOF2MAOXBWDGNX6GPH62D8K3Q4FFA4AOHZIF8T7MFTTCZVMIW66TTCLK9JBP2O1W09JZ3LF90WZ39FXZ2DIBW5DJ9QK9Z7IF8YSS6OMWXGRJ9J27P01KON4MLCJ"
+key = input("Digite a chave: ").upper()
+
+plaintext = vigenere_decrypt(ciphertext, key)
+
+print("\n=== TEXTO DECIFRADO ===")
+print(plaintext)
+```
+
+Brute-forcing a key of length 5 with an alphabet of 36 characters (A-Z and 0-9) would require checking up to 36^5 = 60,466,176 possible combinations, which is computationally expensive and impractical.
+
+**Attempted Keys**
+
+Since the challenge hinted that the key was related to 'Fundamentos de Segurança Informática' (FSI), we tried several clever keys derived from the course name and related terms:
+
+- **FUNDA**: Derived from 'fundamentos' in 'fundamentos de segurança informática'
+- **SEGUR**: Derived from 'segurança' in 'fundamentos de segurança informática'
+- **INFOR**: Derived from 'informática' in 'fundamentos de segurança informática'
+- **FSINF**: Combination of FSI and INF
+- **FSIGG**: Combination of FSI and GG (a playful variation)
+- **JMMSR**: Initials of the course instructor
+
+Finally, we discovered the correct key:
+
+- **FSI25**: Combination of FSI and the current year
 
 ![Uprising Muse lyrics](/docs/images/logbook9/uprising_muse.png)
 
