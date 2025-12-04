@@ -436,6 +436,101 @@ rupted file, if the encryption mode is ECB, CBC, and CTR respectively?
 **CBC:** the plaintext block whose ciphertext was modified is completely corrupted (16 bytes). Additionally, the next plaintext block will have its first byte flipped (one byte corrupted). All subsequent blocks decrypt normally. Recoverable: everything except one full 16-byte block and one corrupted byte in the following block.
 **CTR:** corruption of one ciphertext byte affects only the same byte in plaintext. Recoverable: everything except that single corrupted byte.
 
+**Step-by-Step Reasoning Behind Error Propagation:**
+
+Understanding error propagation requires analyzing how each AES encryption mode processes data and how block dependencies affect decryption when corruption occurs.
+
+**1. Understanding AES Block Structure:**
+
+AES operates on 128-bit (16-byte) blocks. When we corrupt byte 150 of the ciphertext:
+- Byte 150 falls within block number ⌊150/16⌋ = 9 (the 10th block, counting from 0)
+- Specifically, it's at position 150 mod 16 = 6 within that block
+- Block 9 spans bytes 144-159 in the file
+
+**2. ECB Mode Error Propagation Logic:**
+
+In ECB mode, each plaintext block is encrypted independently:
+```
+Ciphertext Block = AES_Encrypt(Plaintext Block, Key)
+Plaintext Block = AES_Decrypt(Ciphertext Block, Key)
+```
+
+When we corrupt byte 150 (position 6 in block 9):
+- The entire ciphertext block 9 becomes invalid
+- During decryption, AES_Decrypt receives corrupted input
+- The AES decryption function produces completely scrambled output for block 9
+- **However**, blocks 0-8 and blocks 10+ remain unaffected because ECB has no inter-block dependencies
+- **Result:** Only 16 bytes (block 9) are corrupted; all other 1008 bytes are recovered perfectly
+
+This demonstrates ECB's advantage: errors don't spread beyond the affected block. But this isolation also reveals ECB's security weakness, identical plaintext blocks produce identical ciphertext blocks, enabling pattern analysis attacks.
+
+**3. CBC Mode Error Propagation Logic:**
+
+CBC mode introduces chaining, where each plaintext block is XORed with the previous ciphertext block before encryption:
+```
+Ciphertext[i] = AES_Encrypt(Plaintext[i] ⊕ Ciphertext[i-1], Key)
+Plaintext[i] = AES_Decrypt(Ciphertext[i], Key) ⊕ Ciphertext[i-1]
+```
+⊕ denotes bitwise XOR.
+
+When byte 150 (position 6 in block 9) is corrupted:
+
+**Effect on Block 9:**
+- AES_Decrypt(Corrupted_Block_9, Key) produces scrambled data
+- This scrambled data is then XORed with Ciphertext[8] (which is correct)
+- **Result:** All 16 bytes of Plaintext block 9 are completely corrupted
+
+**Effect on Block 10:**
+- Ciphertext[9] (the corrupted block) is used in the XOR operation for decrypting block 10
+- AES_Decrypt(Ciphertext[10], Key) is correct (block 10's ciphertext was not corrupted)
+- But the final XOR uses corrupted Ciphertext[9]
+- At byte position 6 (where corruption occurred): the XOR flips that specific bit
+- **Result:** Only 1 byte in block 10 is corrupted, specifically, the byte at the same position as the original corruption
+
+**Effect on Blocks 11+:**
+- These blocks only depend on Ciphertext[10], Ciphertext[11], etc., which are all correct
+- They decrypt normally
+- **Result:** All subsequent blocks (960 bytes) are perfectly recovered
+
+**Total CBC damage:** 16 bytes (block 9) + 1 byte (block 10) = 17 bytes corrupted; 1007 bytes recovered.
+
+This limited error propagation is both a feature and a vulnerability. It provides some error resilience but also means an attacker can flip specific bits in known plaintext locations.
+
+**4. CTR Mode Error Propagation Logic:**
+
+CTR mode operates as a stream cipher by generating a keystream that's XORed with the plaintext:
+```
+Keystream[i] = AES_Encrypt(Counter[i], Key)
+Ciphertext[i] = Plaintext[i] ⊕ Keystream[i]
+Plaintext[i] = Ciphertext[i] ⊕ Keystream[i]
+```
+
+The critical insight: decryption regenerates the same keystream independently from the ciphertext itself. The keystream only depends on the key and counter values, not on ciphertext contents.
+
+When byte 150 is corrupted:
+- The decryption process generates Keystream[150] correctly (based on Counter[150] and Key)
+- At position 150: Plaintext[150] = Corrupted_Ciphertext[150] ⊕ Keystream[150]
+- Since Corrupted_Ciphertext[150] ≠ Original_Ciphertext[150], the result is wrong by exactly the XOR difference
+- **For all other positions (0-149, 151-1023):** The keystream and ciphertext are both correct, so decryption succeeds perfectly
+
+**Result:** Only 1 byte corrupted; 1023 bytes recovered perfectly.
+
+This demonstrates CTR's remarkable error isolation, each byte is truly independent. However, this property also makes CTR extremely vulnerable to known-plaintext attacks: if an attacker knows Plaintext[150] and Ciphertext[150], they can recover Keystream[150] = Plaintext[150] ⊕ Ciphertext[150].
+
+**5. Summary of Error Propagation Mechanisms:**
+
+| Mode | Blocks Affected | Bytes Lost | Mechanism |
+|------|----------------|------------|-----------|
+| ECB  | 1 block (affected) | 16 bytes | No chaining; error isolated to decryption failure of corrupted block |
+| CBC  | 2 blocks (current + next) | 17 bytes | Chaining causes full block corruption plus single-byte error in next block via XOR |
+| CTR  | Same byte only | 1 byte | XOR-based stream cipher; keystream generated independently of ciphertext |
+
+**6. Security Implications:**
+
+- **ECB's isolation** prevents error propagation but also enables pattern-based cryptanalysis, never use ECB for real data
+- **CBC's limited propagation** provides some error detection capability but allows bit-flipping attacks on known plaintext
+- **CTR's minimal propagation** offers excellent parallelization and no padding, but makes it critically vulnerable to IV reuse (which would allow XORing two ciphertexts to reveal plaintext relationships)
+
 Procedure:
 
 1. Use the already created text file with 1024 bytes.
