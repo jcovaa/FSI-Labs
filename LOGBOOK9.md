@@ -429,8 +429,7 @@ CTR is a stream cipher (no blocks, no padding, parallelizable, processes byte-by
 
 **Objective:** Analyze error propagation in AES modes (ECB, CBC, CTR) by corrupting one byte of ciphertext and observing decryption effects.
 
-`Question:` How much informtion can you recover by decrypting the cor-
-rupted file, if the encryption mode is ECB, CBC, and CTR respectively?
+`Question:` How much informtion can you recover by decrypting the corrupted file, if the encryption mode is ECB, CBC, and CTR respectively?
 
 **ECB:** corruption of one byte of a ciphertext block makes that entire 16-byte plaintext block essentially unrecoverable. All other blocks decrypt correctly. Recoverable: everything except the 16-byte block containing the corrupted byte.
 **CBC:** the plaintext block whose ciphertext was modified is completely corrupted (16 bytes). Additionally, the next plaintext block will have its first byte flipped (one byte corrupted). All subsequent blocks decrypt normally. Recoverable: everything except one full 16-byte block and one corrupted byte in the following block.
