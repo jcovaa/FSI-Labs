@@ -443,7 +443,7 @@ Understanding error propagation requires analyzing how each AES encryption mode 
 **1. Understanding AES Block Structure:**
 
 AES operates on 128-bit (16-byte) blocks. When we corrupt byte 150 of the ciphertext:
-- Byte 150 falls within block number ⌊150/16⌋ = 9 (the 10th block, counting from 0)
+- Byte 150 falls within block number 150//16 = 9 (the 10th block, counting from 0)
 - Specifically, it's at position 150 mod 16 = 6 within that block
 - Block 9 spans bytes 144-159 in the file
 
@@ -517,19 +517,6 @@ When byte 150 is corrupted:
 
 This demonstrates CTR's remarkable error isolation, each byte is truly independent. However, this property also makes CTR extremely vulnerable to known-plaintext attacks: if an attacker knows Plaintext[150] and Ciphertext[150], they can recover Keystream[150] = Plaintext[150] ⊕ Ciphertext[150].
 
-**5. Summary of Error Propagation Mechanisms:**
-
-| Mode | Blocks Affected | Bytes Lost | Mechanism |
-|------|----------------|------------|-----------|
-| ECB  | 1 block (affected) | 16 bytes | No chaining; error isolated to decryption failure of corrupted block |
-| CBC  | 2 blocks (current + next) | 17 bytes | Chaining causes full block corruption plus single-byte error in next block via XOR |
-| CTR  | Same byte only | 1 byte | XOR-based stream cipher; keystream generated independently of ciphertext |
-
-**6. Security Implications:**
-
-- **ECB's isolation** prevents error propagation but also enables pattern-based cryptanalysis, never use ECB for real data
-- **CBC's limited propagation** provides some error detection capability but allows bit-flipping attacks on known plaintext
-- **CTR's minimal propagation** offers excellent parallelization and no padding, but makes it critically vulnerable to IV reuse (which would allow XORing two ciphertexts to reveal plaintext relationships)
 
 Procedure:
 
