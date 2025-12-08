@@ -107,7 +107,7 @@ M = "793zye:myname=JoaoCova&uid=1003&lstcmd=1"
   - Zeros → `24 − 1 − 8 = 15` bytes  
   - Length field → `0x0000000000000140` (big-endian)
 
-![Message Length Verification](/docs/images/logbook10/message_length.png)
+![Message Length Verification](/docs/images/logbook10/padding_wc.png)
 _Figure 6: Verification of the message length using the `wc -c` command, confirming 40 bytes_
 
 
@@ -155,7 +155,7 @@ print(f"Padded length: {total} bytes → {'OK (multiple of 64)' if total % 64 ==
 
 #### Results
 
-![Padding Calculation Script Output](/docs/images/logbook10/padding_output.png)
+![Padding Calculation Script Output](/docs/images/logbook10/padding_script.png)
 _Figure 5: Output of the padding.py script
 
 | Format | Value |
