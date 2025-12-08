@@ -1,35 +1,36 @@
 # Lab 10 Report
 
-This lab objective is to understand how the length extension attack works exploring how the concepts of Message Authentucation Codes (MACs) is calculated using one-way hash using a key and message.
+This lab objective is to understand how the length extension attack works exploring how the concepts of Message Authentication Codes (MACs) is calculated using one-way hash using a key and message.
 The lab explores how an attacker can intercept a client request, expand the message, and calculate a correct MAC without knowing the key.
 
 ## Solving the tasks
 
 ### Task 1: Send Request to List Files
 
-**Objective:** Send a benign request to the serve to see how the server responds to the request.
+**Objective:** Send a benign request to the server to see how the server responds to the request.
 
 The main goal of this task is to understand how the server processes requests and generates MACs for authentication. By sending a benign request, we can observe the server's response and the MAC it generates.
 
-Preparation:
+#### Preparation
 
-1. Start the containers and get a shell on the container.
+1. Start the containers and obtain a shell on the container.
 
-```
-docker-compose build # Build the container image
-docker-compose up # Start the container
+```bash
+docker-compose build  # Build the container image
+docker-compose up     # Start the container
 
 dockps
-docksh
+# Output: <container_id>  www-10.9.0.80
+
+docksh <container_id>
 ```
 
-Now we have a shell on the container and can run commands.
-Then we obtained the UIDs and the MACs in the `key.txt` file.
+Now we have a shell on the container and can run commands. We obtained the UIDs and the MACs from the `key.txt` file.
 
 ![UIDs and MACs](/docs/images/logbook10/list_uids.png)
-_Figure 1: List of the UIDs and MACs on the key.txt file_
+_Figure 1: List of the UIDs and MACs in the key.txt file_
 
-Procedure:
+#### Procedure
 
 1. Calculate the MAC
 
@@ -45,10 +46,14 @@ We need to use a chosen UID, key and a name. We decided to use the following val
 - key: 793zye
 - myname: JoaoCova
 
-We can the command and this is the following output:
+```bash
+echo -n "793zye:myname=JoaoCova&uid=1003&lstcmd=1" | sha256sum
+```
+
+The output is:
 
 ![MAC Calculation](/docs/images/logbook10/calculate_mac.png)
-_Figure 2: MAC calculation and result_
+_Figure 2: MAC calculation result_
 
 2. Construct the URL
 
@@ -60,29 +65,54 @@ http://www.seedlab-hashlen.com/?myname=JoaoCova&uid=1003&lstcmd=1&mac=f90b62104c
 
 3. Send the request
 
-We opened a web browser and sent the request to the server using the constructed URL. The server responded with the list of files for the specified UID.
-This is the page that we got:
+Open a web browser and navigate to the constructed URL. The server responds with the list of files for the specified UID.
 
-![Server Response Success](/docs/images/logbook10/we_page_success.png)
+![Server Response Success](/docs/images/logbook10/web_page_success.png)
 _Figure 3: Server response showing success message and list of files_
 
-We can see a success message and the list of files within the the directory.
+We can see a success message and the list of files within the directory.
 
-4. Using an invalid MAC
+4. Test with an invalid MAC
 
-To test the server's response to an invalid MAC, we modified the MAC value in the URL to an incorrect one and sent the request again.
-We just changed one character in the MAC to make it invalid (last character from '7' to '8').
+To verify the server's MAC validation, modify the MAC in the URL to an invalid value and resend the request. To make it invalid, we changed the last character of the MAC from '7' to '8'.
+
+URL with invalid MAC:
 
 ```
-f90b62104c24e5b5565ce2aa28a805ac93ce605defb15066ec6438f4739a3da8
+http://www.seedlab-hashlen.com/?myname=JoaoCova&uid=1003&lstcmd=1&mac=f90b62104c24e5b5565ce2aa28a805ac93ce605defb15066ec6438f4739a3da8
 ```
 
-This is the page that we got:
+The server responds with an error message.
 
 ![Server Response Failure](/docs/images/logbook10/web_page_error.png)
 _Figure 4: Server response showing error message due to invalid MAC_
 
 We can see an error message indicating that the MAC is invalid.
+
+5. Send a download command to the server
+
+To demonstrate downloading a file, send a request to download "secret.txt" for the same UID.
+
+First, calculate the MAC for the download command. The message now includes the additional parameter `&download=secret.txt`.
+
+```bash
+echo -n "793zye:myname=JoaoCova&uid=1003&lstcmd=1&download=secret.txt" | sha256sum
+```
+
+The calculated MAC is: d68cdc21748f9d4bf18ef52891cc5466b96c8a589550f3ea4cb0568852617461
+
+Construct the URL with the download parameter:
+
+```
+http://www.seedlab-hashlen.com/?myname=JoaoCova&uid=1003&lstcmd=1&download=secret.txt&mac=d68cdc21748f9d4bf18ef52891cc5466b96c8a589550f3ea4cb0568852617461
+```
+
+Send the request via a web browser. The server responds with the content of the secret.txt file.
+
+![Successful download command](/docs/images/logbook10/download_command1.jpg)
+_Figure 5: Server response displaying the content of secret.txt_
+
+
 
 ### Task 2: Create Padding
 
@@ -100,11 +130,11 @@ M = "793zye:myname=JoaoCova&uid=1003&lstcmd=1"
 
 #### Computation
 
-- Length of `M`: **40 bytes** (see image bellow) 
-- Bit-length: `40 × 8 = 320 = 0x140`  
-- Required padding length: `64 − 40 = 24 bytes`  
-  - `0x80` → 1 byte  
-  - Zeros → `24 − 1 − 8 = 15` bytes  
+- Length of `M`: **40 bytes** (see image bellow)
+- Bit-length: `40 × 8 = 320 = 0x140`
+- Required padding length: `64 − 40 = 24 bytes`
+  - `0x80` → 1 byte
+  - Zeros → `24 − 1 − 8 = 15` bytes
   - Length field → `0x0000000000000140` (big-endian)
 
 ![Message Length Verification](/docs/images/logbook10/padding_wc.png)
@@ -112,16 +142,16 @@ _Figure 6: Verification of the message length using the `wc -c` command, confirm
 
 
 
-We used the following Python script `padding.py` to automate and confirm the calculation. 
+We used the following Python script `padding.py` to automate and confirm the calculation.
 
 ``` python
 #!/usr/bin/env python3
 import struct
 
 # === CONFIGURE THESE ===
-KEY = "793zye"       
-NAME = "JoaoCova"     
-UID = "1003"          
+KEY = "793zye"
+NAME = "JoaoCova"
+UID = "1003"
 
 # =======================
 message = f"{KEY}:myname={NAME}&uid={UID}&lstcmd=1"
@@ -141,7 +171,7 @@ pad += struct.pack('>Q', msg_len_bits)            # Step 3
 # Output formats
 hex_raw = pad.hex()
 url_encoded = ''.join(f'%{b:02X}' for b in pad)
-escape_raw = ''.join(f'\\x{b:02x}' for b in pad) 
+escape_raw = ''.join(f'\\x{b:02x}' for b in pad)
 
 print(f"Padding (raw, {len(pad)} bytes): {hex_raw}")
 print(f"Padding (\\xXX format): {escape_raw}")
@@ -156,7 +186,7 @@ print(f"Padded length: {total} bytes → {'OK (multiple of 64)' if total % 64 ==
 #### Results
 
 ![Padding Calculation Script Output](/docs/images/logbook10/padding_script.png)
-_Figure 5: Output of the padding.py script_
+_Figure 7: Output of the padding.py script_
 
 | Format | Value |
 |--------|-------|
