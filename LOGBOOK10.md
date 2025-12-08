@@ -156,7 +156,7 @@ print(f"Padded length: {total} bytes → {'OK (multiple of 64)' if total % 64 ==
 #### Results
 
 ![Padding Calculation Script Output](/docs/images/logbook10/padding_script.png)
-_Figure 5: Output of the padding.py script
+_Figure 5: Output of the padding.py script_
 
 | Format | Value |
 |--------|-------|
