@@ -86,4 +86,85 @@ We can see an error message indicating that the MAC is invalid.
 
 ### Task 2: Create Padding
 
+**Objective:** Compute the padding for the message used in Task 1 according to the SHA-256 specification.
+
+According to the lab specification (Section 3.2), SHA-256 pads messages to a multiple of 64 bytes using the following structure:
+1. One byte `0x80` (`\x80`);
+2. Zero or more `0x00` bytes;
+3. An 8-byte big-endian field encoding the original message length in **bits**.
+
+We compute the padding for the message used in Task 1:
+```
+M = "793zye:myname=JoaoCova&uid=1003&lstcmd=1"
+```
+
+#### Computation
+
+- Length of `M`: **40 bytes** (see image bellow) 
+- Bit-length: `40 × 8 = 320 = 0x140`  
+- Required padding length: `64 − 40 = 24 bytes`  
+  - `0x80` → 1 byte  
+  - Zeros → `24 − 1 − 8 = 15` bytes  
+  - Length field → `0x0000000000000140` (big-endian)
+
+![Message Length Verification](/docs/images/logbook10/message_length.png)
+_Figure 6: Verification of the message length using the `wc -c` command, confirming 40 bytes_
+
+
+
+We used the following Python script `padding.py` to automate and confirm the calculation. 
+
+``` python
+#!/usr/bin/env python3
+import struct
+
+# === CONFIGURE THESE ===
+KEY = "793zye"       
+NAME = "JoaoCova"     
+UID = "1003"          
+
+# =======================
+message = f"{KEY}:myname={NAME}&uid={UID}&lstcmd=1"
+msg_bytes = message.encode()
+msg_len_bytes = len(msg_bytes)
+msg_len_bits = msg_len_bytes * 8
+
+print(f"Message: '{message}'")
+print(f"Length: {msg_len_bytes} bytes ({msg_len_bits} bits = 0x{msg_len_bits:X})")
+
+# --- Compute SHA-256 padding ---
+pad = b'\x80'                                     # Step 1
+zeros_needed = (55 - msg_len_bytes) % 64          # Step 2
+pad += b'\x00' * zeros_needed
+pad += struct.pack('>Q', msg_len_bits)            # Step 3
+
+# Output formats
+hex_raw = pad.hex()
+url_encoded = ''.join(f'%{b:02X}' for b in pad)
+escape_raw = ''.join(f'\\x{b:02x}' for b in pad) 
+
+print(f"Padding (raw, {len(pad)} bytes): {hex_raw}")
+print(f"Padding (\\xXX format): {escape_raw}")
+print(f"Padding (URL-encoded): {url_encoded}")
+
+# Validation
+total = msg_len_bytes + len(pad)
+print(f"Padded length: {total} bytes → {'OK (multiple of 64)' if total % 64 == 0 else ' ERROR'}")
+```
+
+
+#### Results
+
+![Padding Calculation Script Output](/docs/images/logbook10/padding_output.png)
+_Figure 5: Output of the padding.py script
+
+| Format | Value |
+|--------|-------|
+| **Raw (hex)** | `800000000000000000000000000000000000000000000140` |
+| **`\xXX` format** | `\x80\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x00\x01\x40` |
+| **URL-encoded** | `%80%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%00%01%40` |
+
+**Validation**: `40 + 24 = 64 bytes` → exactly one SHA-256 block.
+
+
 ### Task 3: The Length Extension Attack
