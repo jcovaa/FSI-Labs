@@ -204,6 +204,10 @@ _Figure 7: Output of the padding.py script_
 
 In a length extension attack, an attacker who knows a valid message M and its MAC can append additional data to M (after proper padding) and compute the MAC for the extended message using the internal hash state, without needing the key.
 
+#### Strategy
+
+The key insight is that SHA-256's Merkle-Damgård construction allows resuming the hash from a known state. The original MAC represents the hash state after processing `key + original_message + padding`. By setting the SHA-256 context to this state and appending `&download=secret.txt`, we compute `SHA-256(key + original_message + padding + &download=secret.txt)` without the key. To make the server see this extended message, we embed the padding into the URL's `lstcmd` parameter (via URL-encoding), so the decoded query becomes `original_message + padding + &download=secret.txt`. This tricks the server into validating the MAC for the extended input, allowing unauthorized actions like downloading the file.
+
 #### Preparation
 
 1. **Obtain the MAC from Task 1:** We use the MAC `f90b62104c24e5b5565ce2aa28a805ac93ce605defb15066ec6438f4739a3da7` calculated for the original message `793zye:myname=JoaoCova&uid=1003&lstcmd=1`.
