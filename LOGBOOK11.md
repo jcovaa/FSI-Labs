@@ -1,4 +1,4 @@
-# Lab 10 Report
+# Lab 11 Report
 
 This lab objective is to understand how PKI works, how PKI is used to protect the Web, and how Man-in-the-Middle attacks can be defeated by PKI. Moreover, we will understand the root of trust in the public-key infrastructure, and what problems will arise if the root of trust is broken.
 
@@ -121,3 +121,99 @@ prime2:
    b7:20:31:c0:46:2a:71:b6:bd:7f:1a:a5:ad:e8:0f:
    73:1c:48:29:96:8b:e2:73:7c:51:91:fd:d2:4d:58:
 ```
+
+### Task 2: Generating a Certificate Request for Your Web Server
+
+**Objective:** Generate a Certificate Signing Request (CSR) for our web server.
+
+The main goal of task 2 is to create a CSR that will be sent to the CA for signing. The CSR contains the server's public key and identity information and will be submitted to the CA for signing.
+
+**Procedure:**
+
+1. Generate server key and CSR
+
+The command to generate the CSR is quite similar to the one used in creating the sel-signed certificate for the CA. The only difference is the -x509 option. Without it, the command generates a request. The following command generates a CSR for www.cova2025.com.
+
+```
+openssl req -newkey rsa:2048 -sha256 \
+            -keyout server.key -out server.csr \
+            -subj "/CN=www.cova2025.com/O=Cova2025 Inc./C=US" \
+            -passout pass:dees
+```
+
+We can use the following command to look at the decoded content of the CSR file `server.csr`:
+
+```
+openssl req -in server.csr -text -noout
+```
+
+![CSR content](/docs/images/logbook11/server_csr_content.png)
+_Figure 6: CSR content partial view_
+
+We can use the following command to look at the decoded content of the server key file `server.key`:
+
+```
+openssl rsa -in server.key -text -noout
+```
+
+![Server key content](/docs/images/logbook11/server_key_content.png)
+_Figure 7: Server key content partial view_
+
+2. Add Subject Alternative Names (SANs)
+
+To add SANs to the CSR, we need to create a configuration file that specifies the SANs. Using the following command, we generate the CSR with SANs:
+
+```
+openssl req -newkey rsa:2048 -sha256 \
+            -keyout server.key -out server.csr \
+            -subj "/CN=www.yoursite.com/O=Your Company/C=US" \
+            -addext "subjectAltName=DNS:www.cova2025.com,DNS:www.cova2025A.com,DNS:www.cova2025B.com" \
+            -passout pass:dees
+```
+
+We can now verify the content of the two files again using the same commands as before. The SANs should be visible in the CSR content.
+
+![CSR with SANs content](/docs/images/logbook11/san_csr_content.png)
+_Figure 8: CSR with SANs content partial view_
+
+![Server key content with SAN](/docs/images/logbook11/san_key_content.png)
+_Figure 9: Server key content partial view_
+
+### Task 3: Generating a Certificate for your server
+
+**Objective:** Sign the server's CSR with our CA.
+
+The main goal of task 3 is to sign the server's CSR using our CA to produce a valid X509 certificate for the server.
+
+**Procedure:**
+
+1. Enable extension copying
+
+To enable extension copying, we need to uncomment the `copy_extensions = copy` line in the `myCA_openssl.cnf` configuration file. This allows the extensions from the CSR to be copied to the signed certificate.
+
+2. Sign the server certificate
+
+The CSR file needs to have the CA's signature to form a cerificate.
+To sign the server's CSR with our CA, we use the following command:
+
+```
+openssl ca -config myCA_openssl.cnf -policy policy_anything \
+           -md sha256 -days 3650 \
+           -in server.csr -out server.crt -batch \
+           -cert ca.crt -keyfile ca.key
+```
+
+3. Verify certificate content
+
+We can verify the content of the signed server certificate using the following command:
+
+```
+openssl x509 -in server.crt -text -noout
+```
+
+![Signed server certificate content](/docs/images/logbook11/signed_certificate.png)
+_Figure 10: Signed server certificate content partial view_
+
+### Task 4: Deploying Certificate in an Apache-Based HTTPS Website
+
+**Objective:**
