@@ -216,4 +216,8 @@ _Figure 10: Signed server certificate content partial view_
 
 ### Task 4: Deploying Certificate in an Apache-Based HTTPS Website
 
-**Objective:**
+**Objective:** Configure Apache to serve our site over HTTPS using the issued server certificate and private key.
+
+The main goal of task 4 is to configure the Apache web server to use the signed server certificate and private key to serve content over HTTPS.
+
+1. Copy certificate and key into container
