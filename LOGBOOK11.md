@@ -22,7 +22,7 @@ cp /usr/lib/ssl/openssl.cnf myCA_openssl.cnf
 
 1.2 Edited the file to change the default values for the root CA. The `CA_default` section is like this:
 
-![CA_default with changes](/docs/images/logbook10/CA_default_changed.png)
+![CA_default with changes](/docs/images/logbook11/CA_default_changed.png)
 _Figure 1: CA_default with unique_subject uncommented_
 
 2. Creating the directories and files for the CA
@@ -55,10 +55,10 @@ openssl x509 -in ca.crt -text -noout
 openssl rsa -in ca.key -text -noout
 ```
 
-![CA certificate](/docs/images/logbook10/ca_crt_file.png)
+![CA certificate](/docs/images/logbook11/ca_crt_file.png)
 _Figure 2: CA certificate partial content_
 
-![CA key](/docs/images/logbook10/ca_key.png)
+![CA key](/docs/images/logbook11/ca_key.png)
 _Figure 3: CA key partial content_
 
 4. Answering the questions
@@ -67,14 +67,14 @@ _Figure 3: CA key partial content_
 
 We can look for the `X509v3 extensions` section and see if the value of `CA:TRUE` is present. Used the `grep` command to find this value. The following image shows this part of the certificate:
 
-![CA:TRUE value](/docs/images/logbook10/ca_certificate_confirmation.png)
+![CA:TRUE value](/docs/images/logbook11/ca_certificate_confirmation.png)
 _Figure 4: CA:TRUE value in the certificate_
 
 4.2 What part of the certificate indicates this is a self-signed certificate?
 
 We can look for the `Issuer` and `Subject` fields in the certificate. If both fields have the same value, then it is a self-signed certificate. The following image shows this part of the certificate:
 
-![Issuer and Subject fields](/docs/images/logbook10/certificate_issuer_subject.png)
+![Issuer and Subject fields](/docs/images/logbook11/certificate_issuer_subject.png)
 _Figure 5: Issuer and Subject fields in the certificate_
 
 As we can see in the image above, both fields have the same value, indicating that this is a self-signed certificate.
