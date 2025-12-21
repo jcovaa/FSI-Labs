@@ -16,7 +16,7 @@ The main goal of task 1 is to create digital certificates, that are not needed t
 
 1.1 Copied the `/usr/lib/ssl/openssl.cnf` file to the working directory `~/.../Crypto_PKI` and renamed it to `myCA_openssl.cnf` using the following command:
 
-```
+```sh
 cp /usr/lib/ssl/openssl.cnf myCA_openssl.cnf
 ```
 
@@ -29,8 +29,8 @@ _Figure 1: CA_default with unique_subject uncommented_
 
 Created the `demoCA` directory specified in the in `dir` inside the `CA_default` section of the configuration file. Inside that directory, created index.txt file and serial file with the initial value of 1000 using the following commands:
 
-```
-mkdir -p demoCA/certs demoCA/crl demoCA/newCerts
+```sh
+mkdir -p demoCA/certs demoCA/crl demoCA/newcerts
 touch demoCA/index.txt
 echo 1000 > demoCA/serial
 ```
@@ -39,7 +39,7 @@ echo 1000 > demoCA/serial
 
 Generate a self-signed certificate for our CA. We ran this command to gemerate the certificate:
 
-```
+```sh
 openssl req -x509 -newkey rsa:4096 -sha256 -days 3650 \
 -keyout ca.key -out ca.crt \
 -subj "/CN=www.modelCA.com/O=Model CA LTD./C=US" \
@@ -50,7 +50,7 @@ openssl req -x509 -newkey rsa:4096 -sha256 -days 3650 \
 
 We can inspect the content of the X509 certificate and the RSA key by opening the file or running the following command:
 
-```
+```sh
 openssl x509 -in ca.crt -text -noout
 openssl rsa -in ca.key -text -noout
 ```
@@ -79,7 +79,7 @@ _Figure 5: Issuer and Subject fields in the certificate_
 
 As we can see in the image above, both fields have the same value, indicating that this is a self-signed certificate.
 
-```
+```sh
 Issuer: CN = www.modelCA.com, O = Model CA LTD., C = US
 Subject: CN = www.modelCA.com, O = Model CA LTD., C = US
 ```
@@ -88,7 +88,7 @@ Subject: CN = www.modelCA.com, O = Model CA LTD., C = US
 
 The RSA public key is embedded in the certificate. The modulus (n) is listed under the `Modulus` field, and the public exponent (e) is shown as a decimal number.
 
-```
+```sh
 Modulus:
          00:d4:f0:3a:05:cd:f9:99:98:8c:fb:5c:be:24:f7:
          51:ca:06:bc:22:a6:f8:a9:a2:d3:d1:d9:a6:65:2e:
@@ -101,7 +101,7 @@ Exponent: 65537 (0x10001)
 
 The RSA private key contains the private exponent (d) and the two secret prime numbers p and q, labeled as `prime1` and `prime2`. These values are confidential and are only present in the private key file. The n = p \* q relationship can be verified by multiplying the two prime numbers.
 
-```
+```sh
 privateExponent:
    29:29:cb:3d:a6:04:b3:41:7f:37:74:45:39:a6:29:
    c4:71:2a:db:54:05:cb:dd:33:2f:64:f0:ba:ac:9f:
@@ -134,7 +134,7 @@ The main goal of task 2 is to create a CSR that will be sent to the CA for signi
 
 The command to generate the CSR is quite similar to the one used in creating the sel-signed certificate for the CA. The only difference is the -x509 option. Without it, the command generates a request. The following command generates a CSR for www.cova2025.com.
 
-```
+```sh
 openssl req -newkey rsa:2048 -sha256 \
             -keyout server.key -out server.csr \
             -subj "/CN=www.cova2025.com/O=Cova2025 Inc./C=US" \
@@ -143,7 +143,7 @@ openssl req -newkey rsa:2048 -sha256 \
 
 We can use the following command to look at the decoded content of the CSR file `server.csr`:
 
-```
+```sh
 openssl req -in server.csr -text -noout
 ```
 
@@ -152,7 +152,7 @@ _Figure 6: CSR content partial view_
 
 We can use the following command to look at the decoded content of the server key file `server.key`:
 
-```
+```sh
 openssl rsa -in server.key -text -noout
 ```
 
@@ -163,7 +163,7 @@ _Figure 7: Server key content partial view_
 
 To add SANs to the CSR, we need to create a configuration file that specifies the SANs. Using the following command, we generate the CSR with SANs:
 
-```
+```sh
 openssl req -newkey rsa:2048 -sha256 \
             -keyout server.key -out server.csr \
             -subj "/CN=www.yoursite.com/O=Your Company/C=US" \
@@ -196,7 +196,7 @@ To enable extension copying, we need to uncomment the `copy_extensions = copy` l
 The CSR file needs to have the CA's signature to form a cerificate.
 To sign the server's CSR with our CA, we use the following command:
 
-```
+```sh
 openssl ca -config myCA_openssl.cnf -policy policy_anything \
            -md sha256 -days 3650 \
            -in server.csr -out server.crt -batch \
@@ -207,7 +207,7 @@ openssl ca -config myCA_openssl.cnf -policy policy_anything \
 
 We can verify the content of the signed server certificate using the following command:
 
-```
+```sh
 openssl x509 -in server.crt -text -noout
 ```
 
