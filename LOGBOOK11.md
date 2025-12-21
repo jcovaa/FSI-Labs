@@ -218,6 +218,226 @@ _Figure 10: Signed server certificate content partial view_
 
 **Objective:** Configure Apache to serve our site over HTTPS using the issued server certificate and private key.
 
-The main goal of task 4 is to configure the Apache web server to use the signed server certificate and private key to serve content over HTTPS.
+The main goal of Task 4 is to configure the Apache web server to use the signed server certificate and private key to serve content over HTTPS. We also explore how browsers validate these certificates and how to establish trust by importing our Root CA .
 
-1. Copy certificate and key into container
+**Step 1: Copy certificate and key into the container**
+
+To make the certificate (`server.crt`) and private key (`server.key`) accessible to the container, we first place them in the shared volume folder on the host machine. Inside the container, this folder is mounted as `/volumes`. We then copy these files to the Apache `/certs` directory to keep them organized alongside the original bank32 files .
+
+* **Host Command (in `Crypto_PKI`):**
+```bash
+cp server.crt server.key Labsetup/volumes/
+cp ca.crt Labsetup/volumes/
+
+```
+
+* **Container Command (get shell first via `docksh <id>`):**
+```bash
+cp /volumes/server.crt /certs/
+cp /volumes/server.key /certs/
+
+```
+
+**Step 2: Configure Apache VirtualHost**
+
+We access the container shell and modify the Apache configuration file located at `/etc/apache2/sites-available/bank32_apache_ssl.conf`. We change the `ServerName` to `www.cova2025.com` and update the `SSLCertificateFile` and `SSLCertificateKeyFile` directives to point to our new files .
+
+* **Container Command:**
+```bash
+nano /etc/apache2/sites-available/bank32_apache_ssl.conf
+
+```
+
+* **Edit the file:** Locate the `<VirtualHost *:443>` block and modify it as follows:
+```apache
+<VirtualHost *:443>
+    DocumentRoot /var/www/bank32
+    ServerName www.cova2025.com
+    ServerAlias www.cova2025A.com
+    ServerAlias www.cova2025B.com
+    DirectoryIndex index.html
+    SSLEngine On
+    SSLCertificateFile /certs/server.crt
+    SSLCertificateKeyFile /certs/server.key
+</VirtualHost>
+
+```
+
+**Step 3: Start Apache and Setup DNS**
+
+We start the Apache service. Since the private key is encrypted, we must enter the passphrase `dees` to unlock it . We also map the hostname to the container's IP on the host machine .
+
+* **Container Command:**
+```bash
+service apache2 start
+# Enter password: dees
+
+```
+
+* **Host Command (Open new terminal):**
+```bash
+sudo vim /etc/hosts
+# Add this line:
+# 10.9.0.80   www.cova2025.com
+
+```
+
+**Step 4: Browsing the Website**
+
+When we visited `https://www.cova2025.com`, Firefox warned us that the connection was untrusted because the issuer (our custom CA) was unknown .
+
+![Browser warning due to unknown CA](/docs/images/logbook11/browser_warning.jpg)
+*Figure 11: Browser warning due to unknown CA*
+
+We resolved this by importing `ca.crt` into Firefox's Certificate Authorities list and marking it as trusted . Upon refreshing, the site loaded with a secure padlock.
+
+* **Action:** In Firefox, go to **Settings -> Privacy & Security -> Certificates -> View Certificates -> Import**. Select `ca.crt` and check "Trust this CA to identify web sites."
+
+![Successful HTTPS connection after importing CA](/docs/images/logbook11/successful_connection.jpg)
+*Figure 12: Successful HTTPS connection after importing CA*
+
+### Task 5: Launching a Man-In-The-Middle Attack
+
+**Objective:** Demonstrate how PKI defeats Man-In-The-Middle (MITM) attacks when the attacker cannot forge a valid certificate.
+
+We simulate an attacker intercepting traffic to a popular social network site, `www.facebook.com`. The attacker controls the DNS (routing traffic to their malicious server) but does not possess a valid certificate for `www.facebook.com` .
+
+![A Man-In-The-Middle (MITM attack)](/docs/images/logbook11/mitm.jpg)
+*Figure 13: A Man-In-The-Middle (MITM attack)*
+
+**Step 1: Configure the Malicious Server**
+
+We add a new `VirtualHost` entry to the Apache configuration to handle requests for `www.facebook.com`. Since we do not have a real certificate for this domain, we configure it to use our existing certificate for `www.cova2025.com` (`server.crt` and `server.key`) .
+
+* **Container Command:**
+
+```bash
+nano /etc/apache2/sites-available/bank32_apache_ssl.conf
+
+```
+
+* **Edit the file:** Add this block to the bottom of the file:
+
+```apache
+<VirtualHost *:443>
+    DocumentRoot /var/www/bank32
+    ServerName www.facebook.com
+    SSLEngine On
+    SSLCertificateFile /certs/server.crt
+    SSLCertificateKeyFile /certs/server.key
+</VirtualHost>
+
+```
+
+**Step 2: Start Attack (Reload & DNS Poisoning)**
+
+There are several ways to get the user’s HTTPS request to land in our web server. One way is to attack the routing, so the user’s HTTPS request is routed to our web server. Another way is to attack DNS, so when the victim’s machine tries to find out the IP address of the target web server, it gets the IP address of our web server .
+
+In this task, we simulate the attack-DNS approach. Instead of launching an actual DNS cache poisoning attack, we simply modify the victim’s machine’s `/etc/hosts` file to emulate the result of a DNS cache poisoning attack by mapping the hostname `www.facebook.com` to our malicious web server .
+
+* **Container Command:**
+
+```bash
+service apache2 restart
+# Enter password: dees
+
+```
+
+* **Host Command:**
+
+```bash
+sudo nano /etc/hosts
+# Add this line:
+# 10.9.0.80   www.facebook.com
+
+```
+
+**Step 3: Observation**
+
+Browsing to `https://www.facebook.com` resulted in a `SSL_ERROR_BAD_CERT_DOMAIN` warning. The browser detected that the Common Name on the certificate (`www.cova2025.com`) did not match the URL (`www.facebook.com`), successfully blocking the attack .
+
+![Browser detects MITM attack on Facebook due to domain mismatch](/docs/images/logbook11/mitm_fail.jpg)
+*Figure 14: Browser detects MITM attack on Facebook due to domain mismatch*
+
+### Task 6: Launching a Man-In-The-Middle Attack with a Compromised CA
+
+**Objective:** Demonstrate the consequences of a compromised Root CA private key.
+
+We assume the Root CA is compromised and its private key stolen. We design an experiment where we continue to use the **DNS poisoning attack simulated in Task 5** (mapping `www.facebook.com` to our malicious server in `/etc/hosts`) to intercept the victim's traffic. The goal is to show that by using a forged certificate signed by the compromised CA, we can bypass the browser's security warnings.
+
+**Step 1: Forge a Certificate**
+
+Using the "stolen" `ca.key` from Task 1, we generate a fake certificate specifically for `www.facebook.com`. We include the Subject Alternative Name (SAN) extension to ensure modern browsers accept the certificate.
+
+* **Host Command (in `Crypto_PKI`):**
+
+```bash
+openssl req -newkey rsa:2048 -sha256 \
+            -keyout facebook.key -out facebook.csr \
+            -subj "/CN=www.facebook.com" \
+            -addext "subjectAltName = DNS:www.facebook.com" \
+            -passout pass:dees
+
+openssl ca -config myCA_openssl.cnf -policy policy_anything \
+           -md sha256 -days 3650 \
+           -in facebook.csr -out facebook.crt -batch \
+           -cert ca.crt -keyfile ca.key
+
+```
+
+**Step 2: Deploy the Forgery**
+
+We transfer the forged files to the container and update the Apache configuration for `www.facebook.com` to use them.
+
+* **Host Command:**
+
+```bash
+cp facebook.crt facebook.key Labsetup/volumes/
+
+```
+
+* **Container Command:**
+
+```bash
+cp /volumes/facebook.crt /certs/
+cp /volumes/facebook.key /certs/
+
+nano /etc/apache2/sites-available/bank32_apache_ssl.conf
+
+```
+
+* **Edit the file:** Find the `www.facebook.com` block created in Task 5 and update it:
+
+```apache
+SSLCertificateFile /certs/facebook.crt
+SSLCertificateKeyFile /certs/facebook.key
+
+```
+
+**Step 3: Observation**
+
+With the Apache server updated and the **DNS poisoning from Task 5 still active** (victim's machine routes `www.facebook.com` to `10.9.0.80`), we visit the website again.
+
+* **Container Command:**
+
+```bash
+service apache2 restart
+# Enter password: dees
+
+```
+
+The browser displayed a secure connection (Green Padlock) without any warnings. Because the browser trusts our Root CA (imported in Task 4), it automatically trusts the forged certificate we generated. This proves that a compromised CA allows an attacker to intercept encrypted traffic without detection.
+
+![Successful MITM attack on Facebook with compromised CA](/docs/images/logbook11/mitm_success.jpg)
+*Figure 15: Successful MITM attack on Facebook with compromised CA*
+
+## Conclusion
+
+This lab successfully demonstrated the critical role of Public Key Infrastructure (PKI) in securing web communications. By acting as a Certificate Authority (CA), we established a chain of trust that allowed a custom website to be served over HTTPS and trusted by the browser.
+
+Through the Man-In-The-Middle (MITM) experiments, we confirmed two key security principles:
+
+1. **PKI Defense:** Modern browsers effectively block simple MITM attacks by validating that the server's certificate matches the requested domain (CN/SAN check).
+2. **Root of Trust Vulnerability:** If a Root CA's private key is compromised, the entire trust model collapses. We demonstrated that an attacker possessing this key can generate valid-looking certificates for any domain (e.g., `www.facebook.com`), allowing them to intercept encrypted traffic without detection.
+
+Overall, the lab highlighted that while PKI provides robust security against impersonation, its integrity relies entirely on the secrecy and security of the Root CA's private keys.
