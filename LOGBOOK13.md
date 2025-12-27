@@ -1,6 +1,6 @@
 # Lab 13 Report
 
-This lab objective is to understand how packet sniffing and spoofing work in network security. The lab explores two major threats in network communication: the ability to intercept packets (sniffing) and the ability to forge packets (spoofing). By implementing sniffer programs using Scapy and understanding the underlying technologies, we gain in-depth knowledge of how these attacks work and how they can be used by both security experts and attackers.
+The objective of this lab is to understand how packet sniffing and spoofing work in network security. The lab explores two major threats in network communication: the ability to intercept packets (sniffing) and the ability to forge packets (spoofing). By implementing sniffer programs using Scapy and understanding the underlying technologies, we gain in-depth knowledge of how these attacks work and how they can be used by both security experts and attackers.
 
 ## Lab Setup
 
@@ -46,7 +46,7 @@ The attacker container runs in host mode, allowing it to see all network traffic
 
 
 ![setup](docs/images/logbook13/task1_1/setup.png)
-_Figure 1: Lab containers id's and network bridge identification for packet sniffing._
+_Figure 1: Lab containers IDs and network bridge identification for packet sniffing._
 
 ## Solving the tasks
 
@@ -427,7 +427,7 @@ The main purpose of this task is to estimate the number of routers (hops) betwee
 We implemented the following Python script `traceroute.py` using Scapy that:
 - Initializes TTL to 1 and increments it after each attempt.
 - For each TTL value, constructs and sends an ICMP echo-request packet to 8.8.8.8.
-- Uses sr1() to wait for a reply (timeout = 2 seconds), sr1() stands for send and receive, sends a packet then waits for a single matching response, and returns that response.
+- Uses sr1() to wait for a reply (timeout = 2 seconds), sr1() stands for send and receive, it sends a packet then waits for a single matching response, and returns that response.
 - Interprets responses:
     - None → timeout (router did not reply)
     - ICMP type 0 → destination reached (echo reply)
@@ -454,7 +454,7 @@ while a.ttl <= MAX_TTL:
 
     if reply is None:
         print(f"ttl={a.ttl}: Request Timed Out")
-    elif reply.type==0:
+    elif reply.type == 0:
         print(f"ttl={a.ttl}: {reply.src}; Reached Destination ({a.dst})")
         break
     else:
@@ -467,7 +467,7 @@ while a.ttl <= MAX_TTL:
 The tool successfully traced the route to Google DNS (8.8.8.8), identifying 17 hops:
 
 ![traceroute_terminal](docs/images/logbook13/task1_3/traceroute.png)
-_Figure 14: Terminal output of traceroute.py showing the 17-hop path to 8.8.8._
+_Figure 14: Terminal output of traceroute.py showing the 17-hop path to 8.8.8.8_
 
 
 #### Analysis  
@@ -549,7 +549,7 @@ _Figure 19: Terminal output of `sniff_spoof.py` showing no spoofing activity for
 ![Wireshark capture for 10.9.0.99 ARP](docs/images/logbook13/task1_4/109099_wire.png)
 _Figure 20: Wireshark capture showing only ARP requests for `10.9.0.99`, confirming no ICMP spoofing occurred._
 
-**Analysis**: The ping to 10.9.0.99 failed with “Destination Host Unreachable”, and our sniff-and-spoof program detected no ICMP echo-requests. Wireshark confirmed that only ARP requests were sent but received no replies, indicating that the ping process failed. Since no ICMP packet was ever transmitted, our program had nothing to spoof. This behavior is expected, for local subnet targets, ARP resolution must succeed before ICMP can be sent.
+**Analysis**: The ping to 10.9.0.99 failed with “Destination Host Unreachable”, and our sniff-and-spoof program detected no ICMP echo-requests. Wireshark confirmed that only ARP requests were sent but received no replies, indicating that the ping process failed. Since no ICMP packet was ever transmitted, our program had nothing to spoof. This behavior is expected. For local subnet targets, ARP resolution must succeed before ICMP can be sent.
 
 ---
 
