@@ -183,3 +183,179 @@ _Figure 5: Terminal output of sniffer.py showing the details of the captured ICM
 ![permission_error](docs/images/logbook13/task1_1/sniffer_py_without_root_task1_1.png)
 _Figure 6: Terminal output showing PermissionError when running sniffer.py as an unprivileged user. This demonstrates that root privileges are required for packet sniffing with Scapy._
 
+### Task 1.1.B: Sniffing with Filters
+
+**Objective:** Learn how to use BPF (Berkeley Packet Filter) syntax to capture specific types of packets. Instead of capturing all packets, we can apply filters to sniff only the packets we're interested in.
+
+#### BPF Filter Syntax
+
+BPF filters allow us to specify criteria for packet capture using a simple yet powerful syntax. Common filter expressions include:
+
+- **Protocol filters:** `icmp`, `tcp`, `arp`
+- **Host filters:** `host <IP>`, `src host <IP>`, `dst host <IP>`
+- **Port filters:** `port <number>`, `src port <number>`, `dst port <number>`
+- **Network filters:** `net <CIDR>`
+- **Logical operators:** `and`, `or`, `not`
+
+For a comprehensive list of BPF filter options and examples, see the [BPF Reference Guide](https://fortinetweb.s3.amazonaws.com/docs.fortinet.com/v2/attachments/1a80aabb-b2dd-11ed-8e6d-fa163e15d75b/BPF_Reference_Guide.pdf).
+
+#### Implementation
+
+We created an enhanced sniffer program `sniffer_with_filters.py` that accepts different filter modes as command-line arguments:
+
+```python
+#!/usr/bin/env python3
+
+from scapy.all import *
+import sys
+
+packet_count = 0
+
+def print_pkt(pkt):
+    global packet_count
+    packet_count += 1
+    print(f"\n=== Packet #{packet_count} ===")
+    pkt.show()
+
+def usage():
+    print("Usage:")
+    print("  sniffer_with_filters.py icmp")
+    print("  sniffer_with_filters.py tcp")
+    print("  sniffer_with_filters.py subnet")
+    sys.exit(1)
+
+if len(sys.argv) != 2:
+    usage()
+
+mode = sys.argv[1]
+
+if mode == "icmp":
+    bpf_filter = "icmp"
+
+elif mode == "tcp":
+    bpf_filter = "tcp and src host 10.9.0.5 and dst port 23"
+
+elif mode == "subnet":
+    bpf_filter = "net 128.230.0.0/16"
+
+else:
+    usage()
+
+print(f"Starting sniffer with filter: {bpf_filter}")
+
+pkt = sniff(iface='br-925405a85591', filter=bpf_filter, prn=print_pkt)
+```
+
+Make the script executable:
+
+```bash
+chmod a+x sniffer_with_filters.py
+```
+
+#### Filter 1: Capture Only ICMP Packets
+
+**BPF Filter:** `icmp`
+
+This filter captures only Internet Control Message Protocol packets (such as ping requests and replies).
+
+**Running the sniffer:**
+
+```bash
+sniffer_with_filters.py icmp
+```
+
+**Generating traffic:**
+
+From Host A (10.9.0.5), send 2 ping packets to Host B:
+
+```bash
+ping 10.9.0.6 -c 2
+```
+
+**Observed results:**
+- The sniffer captures 2 ICMP echo-request packets (outgoing from Host A) and 2 ICMP echo-reply packets (incoming from Host B), which matches the expected behavior for 2 pings.
+- Each packet shows the Ethernet, IP, and ICMP layers
+- The filter correctly ignores all non-ICMP traffic (TCP, UDP, etc.)
+
+#### Filter 2: Capture TCP Packets from a Specific IP to Port 23
+
+**BPF Filter:** `tcp and src host 10.9.0.5 and dst port 23`
+
+This filter captures only TCP packets that:
+- Originate from IP address 10.9.0.5 (Host A)
+- Are destined for port 23 (Telnet service)
+
+**Running the sniffer:**
+
+```bash
+sniffer_with_filters.py tcp
+```
+
+**Generating traffic:**
+From Host A (`10.9.0.5`), initiate a Telnet session (port 23) to Host B (`10.9.0.6`):
+```bash
+telnet 10.9.0.6 23
+```
+
+**Observed behavior:**
+
+The connection succeeded, and Host B presented a login prompt:
+![Telnet session login prompt](docs/images/logbook13/task1_1/telnet_login.png)
+_Figure 7: Telnet session from Host A to Host B showing the login prompt and successful login._
+
+This confirms that Host B is intentionally running a Telnet daemon (`telnetd`) as part of the SEED Lab environment, despite Telnet being disabled by default in real-world Ubuntu systems due to its insecurity.
+
+Sniffer output analysis:
+The sniffer captured 32 packets, revealing:
+- The replies weren’t captured because the BPF filter `src host 10.9.0.5 and dst port 23` only matches packets sent by Host A to port 23.
+- Plaintext user credentials: the username `seed` and password `dees` were transmitted as raw ASCII and appear in packet payloads, as shown in the figures below:
+
+![Packet 24: Telnet password character 'd'](docs/images/logbook13/task1_1/24.png)
+_Figure 8: Captured Telnet packet showing the character 'd' of the password in the Raw.load field._
+
+![Packet 25: Telnet password character 'e'](docs/images/logbook13/task1_1/25.png)
+_Figure 9: Captured Telnet packet showing the character 'e' of the password in the Raw.load field._
+
+![Packet 26: Telnet password character 'e'](docs/images/logbook13/task1_1/26.png)
+_Figure 10: Captured Telnet packet showing the character 'e' of the password in the Raw.load field._
+
+![Packet 27: Telnet password character 's'](docs/images/logbook13/task1_1/27.png)
+_Figure 11: Captured Telnet packet showing the character 's' of the password in the Raw.load field._
+
+Telnet transmits credentials in plaintext, making them trivial to steal via sniffing (as demonstrated).
+
+
+#### Filter 3: Capture Packets from/to a Specific Subnet
+
+**BPF Filter:** `net 128.230.0.0/16`
+
+This filter captures packets where either the source or destination address belongs to the 128.230.0.0/16 subnet (addresses from 128.230.0.0 to 128.230.255.255).
+
+**Running the sniffer:**
+
+```bash
+sniffer_with_filters.py subnet
+```
+
+**Generating traffic:**
+
+From Host A or Host B, attempt to ping an address in the target subnet:
+
+```bash
+ping 128.230.0.1 -c 2
+```
+
+**Observed results:**
+  - The sniffer captured 4 packets: 2 outgoing echo-requests and 2 incoming echo-replies.
+  - The destination (128.230.0.1) is a live host and responds to ICMP.
+  - TTL decreased from 64 (source) to 61 (reply), indicating 3 router hops, confirming external routing.
+  - No local 10.9.0.0/24 traffic was captured, confirming the filter’s precision.
+
+#### Summary of BPF Filter Syntax Used
+
+| Filter Purpose | BPF Syntax | Description |
+|----------------|------------|-------------|
+| ICMP packets only | `icmp` | Captures all ICMP protocol packets |
+| TCP from specific IP to port 23 | `tcp and src host 10.9.0.5 and dst port 23` | Captures TCP packets originating from 10.9.0.5 destined for port 23 |
+| Packets from/to subnet | `net 128.230.0.0/16` | Captures packets where source or destination is in the specified subnet |
+
