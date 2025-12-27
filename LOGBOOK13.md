@@ -477,3 +477,114 @@ _Figure 14: Terminal output of traceroute.py showing the 17-hop path to 8.8.8._
 - The destination is reached after **17 hops**.
 
 
+
+## Task 1.4: Sniff-and-Then-Spoof
+
+### Objective  
+To implement a program that intercepts ICMP echo-request packets on the LAN and immediately sends forged echo-reply packets, making any host (even non-existent ones) appear reachable to the pinger.
+
+### Implementation  
+We wrote the `sniff_spoof.py` script also using Scapy that:
+- Sniffs all ICMP traffic on interface `br-23964aa1b13c`.
+- When an ICMP echo-request (`type=8`) is detected, it constructs and sends a spoofed echo-reply (`type=0`) with:
+    - `src = original dst`, `dst = original src`
+    - Matching `id` and `seq`
+    - Optional payload copied from request
+
+The script runs continuously until manually stopped.
+
+``` python
+#!/usr/bin/env python3
+from scapy.all import *
+
+def spoof_reply(pkt):
+    if ICMP in pkt and pkt[ICMP].type == 8:
+        print(f"Detected Request from {pkt[IP].src} to {pkt[IP].dst}")
+        
+
+        ip = IP(src=pkt[IP].dst, dst=pkt[IP].src)
+        
+        icmp = ICMP(type=0, id=pkt[ICMP].id, seq=pkt[ICMP].seq)
+
+        if Raw in pkt:
+            payload = pkt[Raw].load
+            spoof_pkt = ip/icmp/payload
+        else:
+            spoof_pkt = ip/icmp
+       
+        print(f"Spoofing Reply: {spoof_pkt[IP].src} to {spoof_pkt[IP].dst}\n")
+        send(spoof_pkt, verbose=False)
+
+
+print("Sniffing for ICMP requests...")
+sniff(iface='br-23964aa1b13c', filter='icmp', prn=spoof_reply)
+``` 
+
+The program runs in the attacker container, which due to host networking and root privileges can monitor the entire `br-23964aa1b13c` bridge interface, allowing it to intercept traffic between other containers.
+
+### Experimental Results
+
+#### Case 1: `ping 1.2.3.4` (non-existent Internet IP)
+
+![Terminal output of ping 1.2.3.4](docs/images/logbook13/task1_4/1234_ping.png)
+_Figure 15: `ping 1.2.3.4` succeeding from `hostA`, impossible without active spoofing._
+
+![Terminal output of sniff_spoof.py](docs/images/logbook13/task1_4/1234_spoof.png)
+_Figure 16: Terminal output of `sniff_spoof.py` showing detection and spoofing of ICMP echo-requests to `1.2.3.4`._
+
+![Wireshark capture for 1.2.3.4 spoof](docs/images/logbook13/task1_4/1234_wire.png)
+_Figure 17: Wireshark capture confirming spoofed ICMP replies for `1.2.3.4`._
+
+
+**Analysis**: The ping succeeded because our program spoofed replies, even though `1.2.3.4` does not exist.
+
+---
+
+#### Case 2: `ping 10.9.0.99` (non-existent LAN IP)
+
+![Terminal output of ping 10.9.0.99](docs/images/logbook13/task1_4/109099_ping.png)
+_Figure 18: `ping 10.9.0.99` failing with “Destination Host Unreachable”, caused by ARP failure, not ICMP spoofing._
+
+![Terminal output of sniff_spoof.py for 10.9.0.99](docs/images/logbook13/task1_4/109099_spoof.png)
+_Figure 19: Terminal output of `sniff_spoof.py` showing no spoofing activity for `10.9.0.99`._
+
+![Wireshark capture for 10.9.0.99 ARP](docs/images/logbook13/task1_4/109099_wire.png)
+_Figure 20: Wireshark capture showing only ARP requests for `10.9.0.99`, confirming no ICMP spoofing occurred._
+
+**Analysis**: The ping to 10.9.0.99 failed with “Destination Host Unreachable”, and our sniff-and-spoof program detected no ICMP echo-requests. Wireshark confirmed that only ARP requests were sent but received no replies, indicating that the ping process failed. Since no ICMP packet was ever transmitted, our program had nothing to spoof. This behavior is expected, for local subnet targets, ARP resolution must succeed before ICMP can be sent.
+
+---
+
+#### Case 3: `ping 8.8.8.8` (real Internet IP)
+
+![Terminal output of sniff_spoof.py for 8.8.8.8](docs/images/logbook13/task1_4/8888_spoof.png)
+_Figure 21: Terminal output of `sniff_spoof.py` showing detection and spoofing of ICMP echo-requests to `8.8.8.8`._
+
+![Terminal output of ping 8.8.8.8](docs/images/logbook13/task1_4/8888_ping.png)
+_Figure 22: `ping 8.8.8.8` showing duplicate replies due to both spoofed and real responses._
+
+
+![Wireshark capture for 8.8.8.8 spoof](docs/images/logbook13/task1_4/8888_wire.png)
+_Figure 23: Wireshark capture confirming spoofed ICMP replies and duplicate replies for `8.8.8.8`._
+
+**Analysis**: The ping succeeded and showed a duplicate reply (DUP!), confirming that both our spoofed reply and Google’s real reply were received and accepted by the OS.
+
+
+### Overall Conclusion of this task
+
+This task demonstrated that by combining packet sniffing and spoofing, an attacker can manipulate network responses to make any host appear reachable, even non-existent ones.
+
+For Internet targets like `1.2.3.4`, our program successfully intercepted ICMP echo-requests and forged replies with matching identifiers, causing the ping command to report success. This proves that spoofing is effective even when the destination is anon-existing host on the Internet
+
+For local targets like `10.9.0.99`, no ICMP packets were generated because the system could not resolve the target’s MAC address. As a result, our program had nothing to intercept, highlighting a limitation of pure ICMP spoofing for local hosts without additional techniques (ARP spoofing).
+
+Most notably, for real Internet hosts like `8.8.8.8`, our program generated spoofed replies that arrived alongside (or before) the legitimate ones from Google. The ping output showed one duplicate reply (DUP!), confirming that two replies were received for the same sequence number. This demonstrates that:
+  - Our spoofed reply was accepted by the operating system.
+  - The OS does not validate whether only one host should respond, it accepts the first valid reply it receives.
+  - In real-world attacks, this allows an attacker to inject false responses into active connections or hide their presence by mimicking legitimate traffic.
+
+This exercise underscores how easily trust-based network protocols can be exploited, systems accept packets based on content (like ID and sequence), not origin/source authenticity. 
+
+
+
+
