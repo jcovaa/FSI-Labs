@@ -418,4 +418,62 @@ The first two packets (1–2) and last two (5–6) are ARP exchanges resolving M
 This experiment confirms that **IP spoofing is feasible at the network layer**: receivers process packets based on content, not source authenticity. The fact that `hostB` replied to `8.8.8.8` demonstrates a fundamental vulnerability exploited.
 
 
+### Task 1.3: Traceroute
+
+#### Objective  
+The main purpose of this task is to estimate the number of routers (hops) between the attacker machine and a remote destination (8.8.8.8) by sending ICMP echo-request packets with incrementally increasing Time-to-Live (TTL) values, and analyzing the resulting ICMP Time-to-Live Exceeded and Echo Reply messages, replicating the behavior of the standard traceroute tool.
+
+#### Implementation  
+We implemented the following Python script `traceroute.py` using Scapy that:
+- Initializes TTL to 1 and increments it after each attempt.
+- For each TTL value, constructs and sends an ICMP echo-request packet to 8.8.8.8.
+- Uses sr1() to wait for a reply (timeout = 2 seconds), sr1() stands for send and receive, sends a packet then waits for a single matching response, and returns that response.
+- Interprets responses:
+    - None → timeout (router did not reply)
+    - ICMP type 0 → destination reached (echo reply)
+    - Otherwise → intermediate router (time exceeded or other ICMP)
+
+The script stops upon reaching the destination or exceeding MAX_TTL = 70.
+
+```python
+#!/usr/bin/env python3
+
+from scapy.all import IP, ICMP, sr1
+
+a = IP()
+a.dst = '8.8.8.8'
+a.ttl = 1  
+MAX_TTL = 70
+
+print(f"Tracing route to {a.dst}")
+
+while a.ttl <= MAX_TTL:
+    b = ICMP()
+    p = a/b
+    reply = sr1(p, timeout=2, verbose=False)
+
+    if reply is None:
+        print(f"ttl={a.ttl}: Request Timed Out")
+    elif reply.type==0:
+        print(f"ttl={a.ttl}: {reply.src}; Reached Destination ({a.dst})")
+        break
+    else:
+        print(f"ttl={a.ttl}: {reply.src}")
+        
+    a.ttl += 1
+``` 
+
+#### Results: 
+The tool successfully traced the route to Google DNS (8.8.8.8), identifying 17 hops:
+
+![traceroute_terminal](docs/images/logbook13/task1_3/traceroute.png)
+_Figure 14: Terminal output of traceroute.py showing the 17-hop path to 8.8.8._
+
+
+#### Analysis  
+- Hop 1 (10.0.2.2) is the default NAT gateway used by VirtualBox, confirming the SEED VM uses NAT networking.
+- Hop 3 timeout: many routers are configured to suppress ICMP Time Exceeded messages for security or performance reasons.
+- Hops 11–16 belong to Google’s backbone infrastructure (IP ranges 142.250.0.0/16, 142.251.0.0/16, 192.178.0.0/16), identifiable via WHOIS/public routing data (see [who.is](https://who.is/)).
+- The destination is reached after **17 hops**.
+
 
