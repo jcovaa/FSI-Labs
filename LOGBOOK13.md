@@ -471,7 +471,7 @@ _Figure 14: Terminal output of traceroute.py showing the 17-hop path to 8.8.8._
 
 
 #### Analysis  
-- Hop 1 (10.0.2.2) is the default NAT gateway used by VirtualBox, confirming the SEED VM uses NAT networking.
+- Hop 1 (10.0.2.2) is the default NAT gateway used by VirtualBox.
 - Hop 3 timeout: many routers are configured to suppress ICMP Time Exceeded messages for security or performance reasons.
 - Hops 11–16 belong to Google’s backbone infrastructure (IP ranges 142.250.0.0/16, 142.251.0.0/16, 192.178.0.0/16), identifiable via WHOIS/public routing data (see [who.is](https://who.is/)).
 - The destination is reached after **17 hops**.
