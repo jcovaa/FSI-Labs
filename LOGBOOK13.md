@@ -359,3 +359,63 @@ ping 128.230.0.1 -c 2
 | TCP from specific IP to port 23 | `tcp and src host 10.9.0.5 and dst port 23` | Captures TCP packets originating from 10.9.0.5 destined for port 23 |
 | Packets from/to subnet | `net 128.230.0.0/16` | Captures packets where source or destination is in the specified subnet |
 
+
+### **Task 1.2: Spoofing ICMP Packets**
+
+#### Objective  
+We demonstrate IP spoofing by constructing and sending an ICMP echo-request packet with a falsified source IP address, and to verify, we use Wireshark to capture that the receiver accepts the packet and responds to the spoofed address.
+
+#### Implementation  
+We wrote a Python script (`spoofing_ICMP_packets.py`) using Scapy to build a spoofed ICMP packet:
+
+```python
+#!/usr/bin/env python3
+
+from scapy.all import *
+a = IP()
+a.src = "8.8.8.8"
+a.dst = "10.9.0.6"
+b = ICMP()
+p = a/b
+
+ls(a)
+
+
+send(p, iface="br-23964aa1b13c")
+```
+
+The script explicitly sets the source IP to `8.8.8.8` (Google DNS), while targeting `hostB` (`10.9.0.6`), which is active on the LAN.
+
+#### Execution & Verification  
+- The script was executed with root privileges from the attacker container (`seed-attacker`).
+- Traffic was captured using Wireshark on interface `br-23964aa1b13c` with filter `host 10.9.0.6`, to isolate all traffic involving the target (`hostB`).
+
+![wireshark](docs/images/logbook13/task1_2/spoof.png)
+_Figure 12: This screenshot shows the output of ls(a) from the script `spoofing_ICMP_packets.py`, displaying the fields of the IP header before sending the spoofed packet._
+
+
+#### Wireshark Analysis  
+
+![wireshark](docs/images/logbook13/task1_2/wireshark.png)
+_Figure 13: Wireshark capture of spoofed ICMP traffic. Packets 3–4 show the spoofed echo-request and reply. Packets 1–2 and 5–6 are ARP resolution exchanges between the attacker and `hostB`._
+
+
+The capture above shows six packets, of which the most relevant are:
+
+| No. | Source       | Destination  | Protocol | Info |
+|-----|--------------|--------------|----------|------|
+| 3   | `8.8.8.8`    | `10.9.0.6`   | ICMP     | Echo (ping) request *(spoofed)* |
+| 4   | `10.9.0.6`   | `8.8.8.8`    | ICMP     | Echo reply *(sent to spoofed IP)* |
+
+The first two packets (1–2) and last two (5–6) are ARP exchanges resolving MAC addresses between the attacker (`10.9.0.1`) and `hostB` (`10.9.0.6`), confirming network connectivity prior to spoofing.
+
+#### Observations  
+- The spoofed ICMP echo-request (Packet #3) was successfully transmitted with source IP `8.8.8.8`.
+- `hostB` accepted the packet and generated an ICMP echo-reply (Packet #4), directed to `8.8.8.8`.
+- No reply reached the attacker, as expected, since `8.8.8.8` is external and unreachable in the lab environment.
+
+#### Conclusion  
+This experiment confirms that **IP spoofing is feasible at the network layer**: receivers process packets based on content, not source authenticity. The fact that `hostB` replied to `8.8.8.8` demonstrates a fundamental vulnerability exploited.
+
+
+
