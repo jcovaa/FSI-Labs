@@ -311,16 +311,16 @@ The sniffer captured 32 packets, revealing:
 - Plaintext user credentials: the username `seed` and password `dees` were transmitted as raw ASCII and appear in packet payloads, as shown in the figures below:
 
 ![Packet 24: Telnet password character 'd'](docs/images/logbook13/task1_1/24.png)
-_Figure 8: Captured Telnet packet showing the character 'd' of the password in the Raw.load field of packet 24._
+_Figure 8: Captured Telnet 24º packet showing the character 'd' of the password in the Raw.load field._
 
 ![Packet 25: Telnet password character 'e'](docs/images/logbook13/task1_1/25.png)
-_Figure 9: Captured Telnet packet showing the character 'e' of the password in the Raw.load field of packet 25._
+_Figure 9: Captured Telnet 25º packet showing the character 'e' of the password in the Raw.load field._
 
 ![Packet 26: Telnet password character 'e'](docs/images/logbook13/task1_1/26.png)
-_Figure 10: Captured Telnet packet showing the character 'e' of the password in the Raw.load field of packet 26._
+_Figure 10: Captured Telnet 26º packet showing the character 'e' of the password in the Raw.load field._
 
 ![Packet 27: Telnet password character 's'](docs/images/logbook13/task1_1/27.png)
-_Figure 11: Captured Telnet packet showing the character 's' of the password in the Raw.load field of packet 27._
+_Figure 11: Captured Telnet 27º packet showing the character 's' of the password in the Raw.load field._
 
 Telnet transmits credentials in plaintext, making them trivial to steal via sniffing (as demonstrated).
 
