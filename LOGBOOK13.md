@@ -122,12 +122,12 @@ _Figure 4: Terminal output of sniffer.py showing the details of the captured ICM
 
 **Layer Explanation:**
 
-1. **Ethernet Layer - Layer 2 Data Link in OSI Model:**
+1. **Ethernet Layer:**
    - `dst`: Destination MAC address (02:42:0a:09:00:06) - Host B's MAC
    - `src`: Source MAC address (02:42:0a:09:00:05) - Host A's MAC
    - `type`: IPv4 - indicates the next layer protocol
 
-2. **IP Layer - Layer 3 Network in OSI Model:**
+2. **IP Layer:**
    - `version`: IPv4 protocol version
    - `ihl`: Internet Header Length = 5 (20 bytes)
    - `tos`: Type of Service = 0x0 (no special handling)
@@ -140,14 +140,14 @@ _Figure 4: Terminal output of sniffer.py showing the details of the captured ICM
    - `src`: Source IP address = 10.9.0.5 (Host A)
    - `dst`: Destination IP address = 10.9.0.6 (Host B)
 
-3. **ICMP Layer - Also operates at Layer 3 (Network layer) in OSI Model:**
+3. **ICMP Layer:**
    - `type`: echo-request (ping request)
    - `code`: 0 (standard echo request)
    - `chksum`: ICMP checksum = 0x200d
    - `id`: Identifier = 0x35 (used to match request/reply)
    - `seq`: Sequence number = 0x1 (first packet)
 
-4. **Raw Data Layer (Payload) - Layer 7 Application layer in OSI Model:**
+4. **Raw Data Layer (Payload):**
    - Contains the actual data payload of the ICMP packet
    - Includes timestamp and padding bytes
 
@@ -175,3 +175,11 @@ _Figure 5: Terminal output of sniffer.py showing the details of the captured ICM
 - **IP Layer:** Handles logical addressing and routing of packets across different networks. It uses IP addresses to deliver packets from source to destination, possibly across multiple hops.
 - **ICMP Layer:** Used for network diagnostics and control, such as sending error messages and operational information (for example: ping requests and replies).
 - **Raw Data Layer:** Contains the actual payload or data being transmitted
+
+
+
+**Note:** The Scapy library makes use of privileged operations. If you try to run the sniffer script as a normal user inside the container, it will fail with a permission error because capturing packets requires root privileges.
+
+![permission_error](docs/images/logbook13/task1_1/sniffer_py_without_root_task1_1.png)
+_Figure 6: Terminal output showing PermissionError when running sniffer.py as an unprivileged user. This demonstrates that root privileges are required for packet sniffing with Scapy._
+
