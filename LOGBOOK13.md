@@ -491,8 +491,6 @@ We wrote the `sniff_spoof.py` script also using Scapy that:
     - Matching `id` and `seq`
     - Optional payload copied from request
 
-The script runs continuously until manually stopped.
-
 ``` python
 #!/usr/bin/env python3
 from scapy.all import *
@@ -557,10 +555,10 @@ _Figure 20: Wireshark capture showing only ARP requests for `10.9.0.99`, confirm
 
 #### Case 3: `ping 8.8.8.8` (real Internet IP)
 
-![Terminal output of sniff_spoof.py for 8.8.8.8](docs/images/logbook13/task1_4/8888_spoof.png)
+![Terminal output of sniff_spoof.py for 8.8.8.8](docs/images/logbook13/task1_4/8888_ping.png)
 _Figure 21: Terminal output of `sniff_spoof.py` showing detection and spoofing of ICMP echo-requests to `8.8.8.8`._
 
-![Terminal output of ping 8.8.8.8](docs/images/logbook13/task1_4/8888_ping.png)
+![Terminal output of ping 8.8.8.8](docs/images/logbook13/task1_4/8888_spoof.png)
 _Figure 22: `ping 8.8.8.8` showing duplicate replies due to both spoofed and real responses._
 
 
@@ -569,12 +567,37 @@ _Figure 23: Wireshark capture confirming spoofed ICMP replies and duplicate repl
 
 **Analysis**: The ping succeeded and showed a duplicate reply (DUP!), confirming that both our spoofed reply and Google’s real reply were received and accepted by the OS.
 
+### Routing Behavior Analysis
+
+To interpret the sniff-and-spoof results, we used `ip route get` to determine how traffic is routed for each target and whether ICMP is generated.
+
+![Screenshot of ip route get commands for 8.8.8.8, 10.9.0.9, and 1.2.3.4](docs/images/logbook13/task1_4/route.png)
+_Figure 24: Output of `ip route get` for different targets, showing the routing path and interface used for each destination._
+
+| Target | ip route get Output | Interpretation |
+|--------|----------------------|----------------|
+| 1.2.3.4 | `1.2.3.4 via 10.0.2.2 dev enp0s3` | Routed through the NAT gateway (`10.0.2.2`) on `enp0s3`. ICMP packets are sent, allowing our program to intercept and spoof replies. |
+| 10.9.0.99 | `10.9.0.99 dev br-23964aa1b13c` | Considered local on `br-23964aa1b13c`. The system attempts direct delivery via ARP, since no host owns `10.9.0.99`, ARP fails, no ICMP is sent, and our program has nothing to spoof. |
+| 8.8.8.8 | `8.8.8.8 via 10.0.2.2 dev enp0s3` | Same as `1.2.3.4`, external routing via gateway leads to ICMP generation and successful spoofing alongside real replies. |
+
+**Key Insight**: The routing decision (local vs. via gateway) dictates whether ICMP is sent, only routed destinations trigger ICMP echo requests that our sniffer can intercept. Consequently:
+- 1.2.3.4 and 8.8.8.8 succeed (routed → ICMP sent → spoofing possible)
+- 10.9.0.99 fails (local → ARP fails → no ICMP)
+
+#### Case 1 (1.2.3.4)
+`ip route get 1.2.3.4` confirms routing via 10.0.2.2 (VirtualBox NAT), so ICMP traffic is generated, enabling our program to intercept and spoof, making the ping appear successful.
+
+#### Case 2 (10.9.0.99)
+`ip route get 10.9.0.99` shows the destination is local (`dev br-23964aa1b13c`), so the system uses ARP to resolve a MAC address for direct delivery. Since no device responds to “Who has 10.9.0.99?”, the ping fails before any ICMP is sent, and our program does not act.
+
+#### Case 3 (8.8.8.8)
+Like 1.2.3.4, `ip route get 8.8.8.8` routes via 10.0.2.2, so ICMP packets are sent. Our spoofed replies are injected alongside Google’s real replies, producing duplicate responses in the ping output.
 
 ### Overall Conclusion of this task
 
 This task demonstrated that by combining packet sniffing and spoofing, an attacker can manipulate network responses to make any host appear reachable, even non-existent ones.
 
-For Internet targets like `1.2.3.4`, our program successfully intercepted ICMP echo-requests and forged replies with matching identifiers, causing the ping command to report success. This proves that spoofing is effective even when the destination is anon-existing host on the Internet
+For Internet targets like `1.2.3.4`, our program successfully intercepted ICMP echo-requests and forged replies with matching identifiers, causing the ping command to report success. This proves that spoofing is effective even when the destination is a non-existing host on the Internet
 
 For local targets like `10.9.0.99`, no ICMP packets were generated because the system could not resolve the target’s MAC address. As a result, our program had nothing to intercept, highlighting a limitation of pure ICMP spoofing for local hosts without additional techniques (ARP spoofing).
 
