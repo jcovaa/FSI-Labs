@@ -441,7 +441,7 @@ This experiment confirms that **IP spoofing is feasible at the network layer**: 
 ### Task 1.3: Traceroute
 
 #### Objective  
-The main purpose of this task is to estimate the number of routers (hops) between the attacker machine and a remote destination (8.8.8.8) by sending ICMP echo-request packets with incrementally increasing Time-to-Live (TTL) values, and analyzing the resulting ICMP Time-to-Live Exceeded and Echo Reply messages, replicating the behavior of the standard traceroute tool. TTL (Time To Live) is a number in a packet that limits how far it can travel. Each router it passes reduces the value by 1, when it reaches 0, the packet is dropped.
+The main purpose of this task is to estimate the number of routers (hops) between the attacker machine and a remote destination (8.8.8.8) by sending ICMP echo-request packets with incrementally increasing Time-to-Live (TTL) values, and analyzing the resulting ICMP Time-to-Live Exceeded and Echo Reply messages, replicating the behavior of the standard traceroute tool. TTL is a number in a packet that limits how far it can travel. Each router it passes reduces the value by 1, when it reaches 0, the packet is dropped.
 
 #### Implementation  
 We implemented the following Python script `traceroute.py` using Scapy that:
