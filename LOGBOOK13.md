@@ -273,6 +273,16 @@ ping 10.9.0.6 -c 2
 ```
 
 **Observed results:**
+
+![Ping statistics](docs/images/logbook13/task1_1/imcp/ping.png)
+_Figure 7: Ping command output from Host A to Host B (2 packets sent, 2 received)._
+
+![ICMP echo-request sniffed](docs/images/logbook13/task1_1/imcp/pck1.png)
+_Figure 8: Sniffer output showing the first ICMP Echo Request (packet 1) from Host A to Host B._
+
+![ICMP echo-reply sniffed](docs/images/logbook13/task1_1/imcp/pck2.png)
+_Figure 9: Sniffer output showing the first ICMP Echo Reply (packet 2) from Host B to Host A._
+
 - The sniffer captures 2 ICMP echo-request packets (outgoing from Host A) and 2 ICMP echo-reply packets (incoming from Host B), which matches the expected behavior for 2 pings.
 - Each packet shows the Ethernet, IP, and ICMP layers
 - The filter correctly ignores all non-ICMP traffic (TCP, UDP, etc.)
@@ -301,7 +311,7 @@ telnet 10.9.0.6 23
 
 The connection succeeded, and Host B presented a login prompt:
 ![Telnet session login prompt](docs/images/logbook13/task1_1/telnet_login.png)
-_Figure 7: Telnet session from Host A to Host B showing the login prompt and successful login._
+_Figure 10: Telnet session from Host A to Host B showing the login prompt and successful login._
 
 This confirms that Host B is intentionally running a Telnet daemon (`telnetd`) as part of the SEED Lab environment, despite Telnet being disabled by default in real-world Ubuntu systems due to its insecurity.
 
@@ -311,16 +321,16 @@ The sniffer captured 32 packets, revealing:
 - Plaintext user credentials: the username `seed` and password `dees` were transmitted as raw ASCII and appear in packet payloads, as shown in the figures below:
 
 ![Packet 24: Telnet password character 'd'](docs/images/logbook13/task1_1/24.png)
-_Figure 8: Captured Telnet 24º packet showing the character 'd' of the password in the Raw.load field._
+_Figure 11: Captured Telnet 24º packet showing the character 'd' of the password in the Raw.load field._
 
 ![Packet 25: Telnet password character 'e'](docs/images/logbook13/task1_1/25.png)
-_Figure 9: Captured Telnet 25º packet showing the character 'e' of the password in the Raw.load field._
+_Figure 12: Captured Telnet 25º packet showing the character 'e' of the password in the Raw.load field._
 
 ![Packet 26: Telnet password character 'e'](docs/images/logbook13/task1_1/26.png)
-_Figure 10: Captured Telnet 26º packet showing the character 'e' of the password in the Raw.load field._
+_Figure 13: Captured Telnet 26º packet showing the character 'e' of the password in the Raw.load field._
 
 ![Packet 27: Telnet password character 's'](docs/images/logbook13/task1_1/27.png)
-_Figure 11: Captured Telnet 27º packet showing the character 's' of the password in the Raw.load field._
+_Figure 14: Captured Telnet 27º packet showing the character 's' of the password in the Raw.load field._
 
 Telnet transmits credentials in plaintext, making them trivial to steal via sniffing (as demonstrated).
 
@@ -346,10 +356,20 @@ ping 128.230.0.1 -c 2
 ```
 
 **Observed results:**
-  - The sniffer captured 4 packets: 2 outgoing echo-requests and 2 incoming echo-replies.
-  - The destination (128.230.0.1) is a live host and responds to ICMP.
-  - TTL decreased from 64 (source) to 61 (reply), indicating 3 router hops, confirming external routing.
-  - No local 10.9.0.0/24 traffic was captured, confirming the filter’s precision.
+
+![Ping statistics for subnet](docs/images/logbook13/task1_1/subnet/ping.png)
+_Figure 15: Ping command output from Host A to 128.230.0.1 (2 packets sent, 2 received)._
+
+![Sniffer output: ICMP echo-request to subnet](docs/images/logbook13/task1_1/subnet/pck1.png)
+_Figure 16: Sniffer output showing the ICMP Echo Request from Host A to 128.230.0.1._
+
+![Sniffer output: ICMP echo-reply from subnet](docs/images/logbook13/task1_1/subnet/pck2.png)
+_Figure 17: Sniffer output showing the ICMP Echo Reply from 128.230.0.1 to Host A._
+
+- The sniffer captured 4 packets: 2 outgoing echo-requests and 2 incoming echo-replies.
+- The destination (128.230.0.1) is a live host and responds to ICMP.
+- TTL decreased from 64 (source) to 61 (reply), indicating 3 router hops, confirming external routing.
+- No local 10.9.0.0/24 traffic was captured, confirming the filter’s precision.
 
 #### Summary of BPF Filter Syntax Used
 
@@ -391,13 +411,13 @@ The script explicitly sets the source IP to `8.8.8.8` (Google DNS), while target
 - Traffic was captured using Wireshark on interface `br-23964aa1b13c` with filter `host 10.9.0.6`, to isolate all traffic involving the target (`hostB`).
 
 ![wireshark](docs/images/logbook13/task1_2/spoof.png)
-_Figure 12: This screenshot shows the output of ls(a) from the script `spoofing_ICMP_packets.py`, displaying the fields of the IP header before sending the spoofed packet._
+_Figure 18: This screenshot shows the output of ls(a) from the script `spoofing_ICMP_packets.py`, displaying the fields of the IP header before sending the spoofed packet._
 
 
 #### Wireshark Analysis  
 
 ![wireshark](docs/images/logbook13/task1_2/wireshark.png)
-_Figure 13: Wireshark capture of spoofed ICMP traffic. Packets 3–4 show the spoofed echo-request and reply. Packets 1–2 and 5–6 are ARP resolution exchanges between the attacker and `hostB`._
+_Figure 19: Wireshark capture of spoofed ICMP traffic. Packets 3–4 show the spoofed echo-request and reply. Packets 1–2 and 5–6 are ARP resolution exchanges between the attacker and `hostB`._
 
 
 The capture above shows six packets, of which the most relevant are:
@@ -467,7 +487,7 @@ while a.ttl <= MAX_TTL:
 The tool successfully traced the route to Google DNS (8.8.8.8), identifying 17 hops:
 
 ![traceroute_terminal](docs/images/logbook13/task1_3/traceroute.png)
-_Figure 14: Terminal output of traceroute.py showing the 17-hop path to 8.8.8.8_
+_Figure 20: Terminal output of traceroute.py showing the 17-hop path to 8.8.8.8_
 
 
 #### Analysis  
@@ -481,7 +501,7 @@ _Figure 14: Terminal output of traceroute.py showing the 17-hop path to 8.8.8.8_
 ## Task 1.4: Sniff-and-Then-Spoof
 
 ### Objective  
-To implement a program that intercepts ICMP echo-request packets on the LAN and immediately sends forged echo-reply packets, making any host (even non-existent ones) appear reachable to the pinger.
+To implement a program that intercepts ICMP echo-request packets on the LAN and immediately sends forged echo-reply packets, making any host (even non-existent ones) appear reachable to the pinger. TTL (Time To Live) is a number in a packet that limits how far it can travel. Each router it passes reduces the value by 1, when it reaches 0, the packet is dropped.
 
 ### Implementation  
 We wrote the `sniff_spoof.py` script also using Scapy that:
@@ -525,13 +545,13 @@ The program runs in the attacker container, which due to host networking and roo
 #### Case 1: `ping 1.2.3.4` (non-existent Internet IP)
 
 ![Terminal output of ping 1.2.3.4](docs/images/logbook13/task1_4/1234_ping.png)
-_Figure 15: `ping 1.2.3.4` succeeding from `hostA`, impossible without active spoofing._
+_Figure 21: `ping 1.2.3.4` succeeding from `hostA`, impossible without active spoofing._
 
 ![Terminal output of sniff_spoof.py](docs/images/logbook13/task1_4/1234_spoof.png)
-_Figure 16: Terminal output of `sniff_spoof.py` showing detection and spoofing of ICMP echo-requests to `1.2.3.4`._
+_Figure 22: Terminal output of `sniff_spoof.py` showing detection and spoofing of ICMP echo-requests to `1.2.3.4`._
 
 ![Wireshark capture for 1.2.3.4 spoof](docs/images/logbook13/task1_4/1234_wire.png)
-_Figure 17: Wireshark capture confirming spoofed ICMP replies for `1.2.3.4`._
+_Figure 23: Wireshark capture confirming spoofed ICMP replies for `1.2.3.4`._
 
 
 **Analysis**: The ping succeeded because our program spoofed replies, even though `1.2.3.4` does not exist.
@@ -541,13 +561,13 @@ _Figure 17: Wireshark capture confirming spoofed ICMP replies for `1.2.3.4`._
 #### Case 2: `ping 10.9.0.99` (non-existent LAN IP)
 
 ![Terminal output of ping 10.9.0.99](docs/images/logbook13/task1_4/109099_ping.png)
-_Figure 18: `ping 10.9.0.99` failing with “Destination Host Unreachable”, caused by ARP failure, not ICMP spoofing._
+_Figure 24: `ping 10.9.0.99` failing with “Destination Host Unreachable”, caused by ARP failure, not ICMP spoofing._
 
 ![Terminal output of sniff_spoof.py for 10.9.0.99](docs/images/logbook13/task1_4/109099_spoof.png)
-_Figure 19: Terminal output of `sniff_spoof.py` showing no spoofing activity for `10.9.0.99`._
+_Figure 25: Terminal output of `sniff_spoof.py` showing no spoofing activity for `10.9.0.99`._
 
 ![Wireshark capture for 10.9.0.99 ARP](docs/images/logbook13/task1_4/109099_wire.png)
-_Figure 20: Wireshark capture showing only ARP requests for `10.9.0.99`, confirming no ICMP spoofing occurred._
+_Figure 26: Wireshark capture showing only ARP requests for `10.9.0.99`, confirming no ICMP spoofing occurred._
 
 **Analysis**: The ping to 10.9.0.99 failed with “Destination Host Unreachable”, and our sniff-and-spoof program detected no ICMP echo-requests. Wireshark confirmed that only ARP requests were sent but received no replies, indicating that the ping process failed. Since no ICMP packet was ever transmitted, our program had nothing to spoof. This behavior is expected. For local subnet targets, ARP resolution must succeed before ICMP can be sent.
 
@@ -556,14 +576,14 @@ _Figure 20: Wireshark capture showing only ARP requests for `10.9.0.99`, confirm
 #### Case 3: `ping 8.8.8.8` (real Internet IP)
 
 ![Terminal output of sniff_spoof.py for 8.8.8.8](docs/images/logbook13/task1_4/8888_ping.png)
-_Figure 21: Terminal output of `sniff_spoof.py` showing detection and spoofing of ICMP echo-requests to `8.8.8.8`._
+_Figure 27: Terminal output of `sniff_spoof.py` showing detection and spoofing of ICMP echo-requests to `8.8.8.8`._
 
 ![Terminal output of ping 8.8.8.8](docs/images/logbook13/task1_4/8888_spoof.png)
-_Figure 22: `ping 8.8.8.8` showing duplicate replies due to both spoofed and real responses._
+_Figure 28: `ping 8.8.8.8` showing duplicate replies due to both spoofed and real responses._
 
 
 ![Wireshark capture for 8.8.8.8 spoof](docs/images/logbook13/task1_4/8888_wire.png)
-_Figure 23: Wireshark capture confirming spoofed ICMP replies and duplicate replies for `8.8.8.8`._
+_Figure 29: Wireshark capture confirming spoofed ICMP replies and duplicate replies for `8.8.8.8`._
 
 **Analysis**: The ping succeeded and showed a duplicate reply (DUP!), confirming that both our spoofed reply and Google’s real reply were received and accepted by the OS.
 
@@ -572,7 +592,7 @@ _Figure 23: Wireshark capture confirming spoofed ICMP replies and duplicate repl
 To interpret the sniff-and-spoof results, we used `ip route get` to determine how traffic is routed for each target and whether ICMP is generated.
 
 ![Screenshot of ip route get commands for 8.8.8.8, 10.9.0.9, and 1.2.3.4](docs/images/logbook13/task1_4/route.png)
-_Figure 24: Output of `ip route get` for different targets, showing the routing path and interface used for each destination._
+_Figure 30: Output of `ip route get` for different targets, showing the routing path and interface used for each destination._
 
 | Target | ip route get Output | Interpretation |
 |--------|----------------------|----------------|
